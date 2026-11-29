@@ -10,10 +10,14 @@ import SettingsIcon from '@mui/icons-material/Settings';
 // import PersonSearchIcon from '@mui/icons-material/PersonSearch';
 import AccountBoxIcon from '@mui/icons-material/AccountBox';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import NotificationsIcon from '@mui/icons-material/Notifications';
+import Badge from '@mui/material/Badge';
+import { useNotifications } from '../../context/NotificationContext';
 
 const SidebarComponent = ({ isOpen, toggleMenu }) => {
   const location = useLocation();
   const childId = localStorage.getItem('childId');
+  const { unreadCount } = useNotifications();
 
   return (
     <React.Fragment>
@@ -77,7 +81,20 @@ const SidebarComponent = ({ isOpen, toggleMenu }) => {
                 <FavoriteIcon /> {isOpen ? '' : 'Match'}
               </NavLink>
 
-              
+              <NavLink
+                to="/notifications"
+                className={`flex items-center py-2 px-3 h-[64px] gap-3 rounded-md font-semibold hover:text-white hover:bg-[#BA9FFE] transition duration-300 ${isOpen && 'justify-center'
+                  }  ${location.pathname === '/notifications'
+                    ? 'text-white bg-[#BA9FFE] box-shadow-style'
+                    : 'text-[#2D133A]'
+                  }`}
+              >
+                <Badge badgeContent={unreadCount} max={99} color="error">
+                  <NotificationsIcon />
+                </Badge>
+                {isOpen ? '' : 'Notifications'}
+              </NavLink>
+
               <NavLink
                 to={`/profile/${childId}`}
                 state={{ from: 'profile' }}

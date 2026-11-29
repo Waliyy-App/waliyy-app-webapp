@@ -52,15 +52,29 @@ useEffect(() => {
         <div className="flex flex-col-reverse sm:flex-row p-6 text-[#2D133A] justify-between w-full sm:w-3/5 shadow rounded-xl my-4 mb-10 gap-6">
           <div className="flex flex-col gap-2 ">
             <p className="font-semibold">
-              {!activePlan ? 'Free Plan' : activePlan?.promoType ? 'September Promo — Active' : activePlan?.plan?.planName}
+              {!activePlan
+                ? 'Free Plan'
+                : activePlan?.isLifetime || activePlan?.plan?.isLifetime
+                  ? 'Lifetime Plan — Active'
+                  : activePlan?.promoType
+                    ? 'September Promo — Active'
+                    : activePlan?.plan?.planName}
             </p>
             <p className="text-sm">
               {!activePlan
                 ? 'Our most popular plan.'
-                : activePlan?.promoType
-                  ? '3-Month Access'
-                  : ''}
+                : activePlan?.isLifetime || activePlan?.plan?.isLifetime
+                  ? 'One payment. No renewal. Never expires.'
+                  : activePlan?.promoType
+                    ? '3-Month Access'
+                    : ''}
             </p>
+            {(activePlan?.isLifetime || activePlan?.plan?.isLifetime) && (
+              <div className="flex flex-col gap-1 text-sm mt-2">
+                <p><strong>Lifetime Access</strong></p>
+                <p className="text-[#667085]">Paid once. No subscription, no renewal, no expiry.</p>
+              </div>
+            )}
             {activePlan?.promoType && (
               <div className="flex flex-col gap-1 text-sm mt-2">
                 <p><strong>3-Month Access</strong></p>
@@ -75,8 +89,29 @@ useEffect(() => {
           </div>
 
           <div className="font-semibold text-4xl">
-            {!activePlan ? '₦0' : activePlan?.promoType ? '₦5,000' : toCurrency(activePlan?.plan?.amount)}{' '}
-            <span className="text-sm">{activePlan?.promoType ? 'for 3 months' : 'per annum'}</span>
+            {!activePlan
+              ? '₦0'
+              : activePlan?.isLifetime || activePlan?.plan?.isLifetime
+                ? (
+                  <>
+                    <span className="text-lg text-[#98A2B3] line-through mr-2">
+                      {activePlan?.plan?.originalAmount
+                        ? toCurrency(activePlan.plan.originalAmount)
+                        : '₦50,000'}
+                    </span>
+                    {toCurrency(activePlan?.plan?.amount)}
+                  </>
+                )
+                : activePlan?.promoType
+                  ? '₦5,000'
+                  : toCurrency(activePlan?.plan?.amount)}{' '}
+            <span className="text-sm">
+              {activePlan?.isLifetime || activePlan?.plan?.isLifetime
+                ? 'one-time'
+                : activePlan?.promoType
+                  ? 'for 3 months'
+                  : 'per annum'}
+            </span>
           </div>
         </div>
 

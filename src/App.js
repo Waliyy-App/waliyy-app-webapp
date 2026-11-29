@@ -50,6 +50,8 @@ import AdminUsers from './pages/admin/AdminUsers';
 import AdminMatches from './pages/admin/AdminMatches';
 import AdminSubscribers from './pages/admin/AdminSubscribers';
 import AdminPromoSubscribers from './pages/admin/AdminPromoSubscribers';
+import AdminNotifications from './pages/admin/AdminNotifications';
+import NotificationsPage from './pages/NotificationsPage';
 import { logDailyVisit } from './services/adminService';
 const MAINTENANCE_MODE = false;
 
@@ -148,6 +150,7 @@ function App() {
                 element={activePlan ? <MatchPage /> : <SelectPlanType />}
               />
               <Route exact path="/settings" element={<SettingsPage />} />
+              <Route exact path="/notifications" element={<NotificationsPage />} />
               <Route exact path="/pricing" element={<PricingPage />} />
               <Route exact path="/select-plan" element={<SelectPlanType />} />
               <Route
@@ -177,6 +180,7 @@ function App() {
               <Route exact path="/admin" element={<AdminDashboard />} />
               <Route exact path="/admin/users" element={<AdminUsers />} />
               <Route exact path="/admin/matches" element={<AdminMatches />} />
+              <Route exact path="/admin/notifications" element={<AdminNotifications />} />
               <Route exact path="/admin/subscriptions" element={<AdminSubscribers />} />
               <Route exact path="/admin/promo-subscribers" element={<AdminPromoSubscribers />} />
             </Route>
