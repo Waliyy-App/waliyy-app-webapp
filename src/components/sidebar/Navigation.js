@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { HiOutlineAdjustmentsHorizontal } from 'react-icons/hi2';
 import { FaCrown } from 'react-icons/fa';
 import { getChild, getCurrentPlan } from '../../services/index.js';
@@ -9,9 +9,9 @@ import LogoutIcon from '@mui/icons-material/Logout';
 // import AddIcon from '@mui/icons-material/Add';
 import PersonIcon from '@mui/icons-material/Person';
 import SettingsIcon from '@mui/icons-material/Settings';
-import { logoutFunc } from '../../services';
 import { ThreeDots } from 'react-loader-spinner';
 import Logo from '../../assets/logo/Untitled-1-01.jpg';
+import NotificationBell from '../notifications/NotificationBell';
 
 const Navigation = () => {
   const [child, setChild] = useState({});
@@ -19,13 +19,13 @@ const Navigation = () => {
   const [loading, setLoading] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(false);
   const [activePlan, setActivePlan] = useState(null);
+  const dropdownRef = useRef(null);
   const { token, logOut } = useAuthContext();
   const childId = localStorage.getItem('childId');
 
   const goFilter = () => {
     navigate('/filter', { state: { from: '/dashboard' } });
   };
-  console.log(activePlan)
 
   useEffect(() => {
     async function getChildDetails() {
@@ -58,21 +58,30 @@ const Navigation = () => {
 
 
   const handleLogout = async () => {
-    try {
-      const res = await logoutFunc(token);
-      logOut();
-      navigate('/');
-      toast.success(res.message);
-    } catch (error) {
-      toast.error(error.response.data.message);
-      logOut();
-      navigate('/login');
-    }
+    await logOut();
+    navigate('/');
+    toast.success('Logged out successfully');
   };
 
   const toggleDropdown = () => {
-    setOpenDropdown(!openDropdown);
+    setOpenDropdown((value) => !value);
   };
+
+  useEffect(() => {
+    if (!openDropdown) return undefined;
+    const onPointerDown = (event) => {
+      if (!dropdownRef.current?.contains(event.target)) setOpenDropdown(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setOpenDropdown(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [openDropdown]);
 
   const username = (
     <ThreeDots
@@ -88,14 +97,19 @@ const Navigation = () => {
   );
 
   return (
-    <div className="flex justify-between items-center p-4 sm:p-8 shadow-xl text-[#2D133A] sticky top-0 bg-white w-full z-[100]">
+    <div className="sticky top-0 z-[100] flex w-full min-w-0 items-center justify-between gap-3 bg-white p-4 text-[#2D133A] shadow-xl sm:p-8">
       {loading ? (
         username
       ) : (
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-1 sm:gap-4">
-          <p className="text-xl sm:text-2xl font-semibold leading-none">{child?.firstName}</p>
+        <div className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-4">
+          <p className="max-w-full truncate text-xl font-semibold leading-none sm:text-2xl">{child?.firstName}</p>
           {activePlan ? (
-            activePlan.promoType ? (
+            activePlan.isLifetime || activePlan.plan?.isLifetime ? (
+              <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-black tracking-wider uppercase shadow-md transition-all duration-300 transform hover:scale-105 bg-gradient-to-r from-[#7E3FF2] via-[#9D6BF6] to-[#BA9FFE] text-white shadow-purple-200">
+                <FaCrown className="text-yellow-300" size={12} />
+                Lifetime · Never expires
+              </div>
+            ) : activePlan.promoType ? (
               <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-black tracking-wider uppercase shadow-md transition-all duration-300 transform hover:scale-105 bg-gradient-to-r from-[#FF6B6B] via-[#FF8E53] to-[#FF416C] text-white shadow-red-200">
                 <FaCrown className="text-yellow-300" size={12} />
                 September Promo · 3-Month
@@ -116,7 +130,9 @@ const Navigation = () => {
           )}
         </div>
       )}
-      <div className="flex gap-4 items-center relative">
+      <div className="relative flex flex-shrink-0 items-center gap-2 sm:gap-4" ref={dropdownRef}>
+        <NotificationBell />
+
         <button
           onClick={goFilter}
           className="h-12 w-12 flex items-center justify-center bg-[#a37eff] rounded-full"
@@ -132,9 +148,9 @@ const Navigation = () => {
         </button>
 
         {openDropdown && (
-          <div className="flex flex-col bg-white p-4 rounded-2xl absolute top-16 right-0 w-[200px] z-[100] shadow">
+          <div className="fixed right-4 top-16 z-[120] flex w-[min(90vw,240px)] flex-col rounded-2xl bg-white p-4 shadow-xl lg:absolute lg:right-0 lg:w-[220px]">
             <Link
-              className="flex sm:hidden h-[50px] w-[50px] mx-auto"
+              className="mx-auto flex h-[50px] w-[50px] lg:hidden"
               to="/dashboard"
             >
               <img
@@ -169,7 +185,7 @@ const Navigation = () => {
 
             <NavLink
               to="/settings"
-              className="flex sm:hidden items-center py-2 px-3 h-[64px] gap-3 rounded-md font-semibold hover:text-white hover:bg-[#BA9FFE] transition duration-300"
+              className="flex items-center gap-3 rounded-md px-3 py-3 font-semibold transition duration-300 hover:bg-[#BA9FFE] hover:text-white lg:hidden"
             >
               <SettingsIcon /> Settings
             </NavLink>

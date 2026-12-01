@@ -20,36 +20,38 @@ const UserSetting = ({ value, child }) => {
   const { token } = useAuthContext();
   const childId = localStorage.getItem('childId');
 
+  const asSelectValue = (value) =>
+    value === undefined || value === null ? '' : String(value);
+
   const initialValues = {
-    weight: child?.weight,
-    height: child?.height,
-    maritalStatus: child?.maritalStatus,
-    citizenship: child?.citizenship,
-    countryofResidence: child?.countryofResidence,
-    educationLevel: child?.educationLevel,
-    hasChildren: child?.hasChildren,
-    isPolygamous: child?.isPolygamous,
-
-    isSmoker: child?.isSmoker,
-    isDrinker: child?.isDrinker,
-    hasAddictions: child?.hasAddictions,
-
-    lga: child?.lga,
-    descriptionOfIslamicPractice: child?.descriptionOfIslamicPractice,
-    salatPattern: child?.salatPattern,
-
-    profession: child?.profession,
-    employmentStatus: child?.employmentStatus,
-    professionalPlans: child?.professionalPlans,
-    isWillingToRelocate: child?.isWillingToRelocate,
-    relocationPlans: child?.relocationPlans,
-    isARevert: child?.isARevert,
-    belongsToIslamicOrganization: child?.belongsToIslamicOrganization,
-    islamicOrganizationName: child?.islamicOrganizationName,
-    speakersListenedTo: child?.speakersListenedTo,
-    about: child?.about,
-    aboutEducationAndJob: child?.aboutEducationAndJob,
-    aboutDressing: child?.aboutDressing,
+    genotype: child?.genotype ?? '',
+    sect: child?.sect ?? '',
+    weight: child?.weight ?? '',
+    height: child?.height ?? '',
+    maritalStatus: child?.maritalStatus ?? '',
+    citizenship: child?.citizenship ?? '',
+    countryofResidence: child?.countryofResidence ?? '',
+    educationLevel: child?.educationLevel ?? '',
+    hasChildren: asSelectValue(child?.hasChildren),
+    isPolygamous: asSelectValue(child?.isPolygamous),
+    isSmoker: asSelectValue(child?.isSmoker),
+    isDrinker: asSelectValue(child?.isDrinker),
+    hasAddictions: asSelectValue(child?.hasAddictions),
+    lga: child?.lga ?? '',
+    descriptionOfIslamicPractice: child?.descriptionOfIslamicPractice ?? '',
+    salatPattern: child?.salatPattern ?? '',
+    profession: child?.profession ?? '',
+    employmentStatus: child?.employmentStatus ?? '',
+    professionalPlans: child?.professionalPlans ?? '',
+    isWillingToRelocate: asSelectValue(child?.isWillingToRelocate),
+    relocationPlans: child?.relocationPlans ?? '',
+    isARevert: asSelectValue(child?.isARevert),
+    belongsToIslamicOrganization: asSelectValue(child?.belongsToIslamicOrganization),
+    islamicOrganizationName: child?.islamicOrganizationName ?? '',
+    speakersListenedTo: child?.speakersListenedTo ?? '',
+    about: child?.about ?? '',
+    aboutEducationAndJob: child?.aboutEducationAndJob ?? '',
+    aboutDressing: child?.aboutDressing ?? '',
   };
 
   return (
@@ -87,7 +89,7 @@ const UserSetting = ({ value, child }) => {
               </p>
               <div className="w-full h-[0.5px] bg-[#e4e7ec9c] mt-4 mb-12" />
             </div>
-            <div className="flex flex-col sm:flex-row justify-between gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-6">
               <div className={`flex flex-col w-full gap-4 relative`}>
                 <p className="text-sm font-medium  text-[#2D133A]">
                   First Name
@@ -105,7 +107,7 @@ const UserSetting = ({ value, child }) => {
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-between gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-6">
               <div className={`flex flex-col w-full gap-4 relative`}>
                 <p className="text-sm font-medium  text-[#2D133A]">
                   Date of Birth
@@ -123,8 +125,8 @@ const UserSetting = ({ value, child }) => {
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-between gap-12">
-              <SelectInput label="Genotype" name="genotype" readOnly>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-6">
+              <SelectInput label="Genotype" name="genotype">
                 <option value={child.genotype}>{child.genotype}</option>
                 {genotypeOption.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -133,10 +135,10 @@ const UserSetting = ({ value, child }) => {
                 ))}
               </SelectInput>
 
-              <TextInput label="Height (m)" name="height" type="height" />
+              <TextInput label="Height (m)" name="height" type="number" inputMode="decimal" />
               <TextInput label="Weight (kg)" name="weight" type="number" />
             </div>
-            <div className="flex flex-col sm:flex-row justify-between gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-6">
               <SelectInput label="Marital Status" name="maritalStatus">
                 <option value={child.maritalStatus}>
                   {capitalize(child.maritalStatus)}
@@ -151,7 +153,7 @@ const UserSetting = ({ value, child }) => {
               <SelectInput
                 label="Do you have children?"
                 name="hasChildren"
-                defaultValue={String(child.hasChildren)}
+
               >
                 <option value="true">Yes</option>
                 <option value="false">No</option>
@@ -160,9 +162,9 @@ const UserSetting = ({ value, child }) => {
               <SelectInput
                 label="Are you open to polygamy?"
                 name="isPolygamous"
-                defaultValue="Null"
+
               >
-              {console.log(child.isPolygamous)}
+
                 <option value="">Select Option</option>
                 <option value="true">Yes</option>
                 <option value="false">No</option>
@@ -172,11 +174,11 @@ const UserSetting = ({ value, child }) => {
             <div className="flex flex-col gap-4">
               <p className="text-[#665e6b] text-lg font-semibold">Do you...</p>
 
-              <div className="flex flex-col sm:flex-row justify-between gap-12">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-6">
                 <SelectInput
                   label="Smoke?"
                   name="isSmoker"
-                  defaultValue={String(child.isSmoker)}
+
                 >
                   <option value="true">Yes</option>
                   <option value="false">No</option>
@@ -185,7 +187,7 @@ const UserSetting = ({ value, child }) => {
                 <SelectInput
                   label="Drink?"
                   name="isDrinker"
-                  defaultValue={String(child.isDrinker)}
+
                 >
                   <option value="true">Yes</option>
                   <option value="false">No</option>
@@ -194,7 +196,7 @@ const UserSetting = ({ value, child }) => {
                 <SelectInput
                   label="Have any addiction?"
                   name="hasAddictions"
-                  defaultValue={String(child.hasAddictions)}
+
                 >
                   <option value="true">Yes</option>
                   <option value="false">No</option>
@@ -216,7 +218,7 @@ const UserSetting = ({ value, child }) => {
               <div className="w-full h-[0.5px] bg-[#e4e7ec9c] mt-4 mb-12" />
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-between gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-6">
               <SelectInput label="Citizenship" name="citizenship">
                 <option value={child.citizenship}>
                   {capitalize(child.citizenship)}
@@ -238,7 +240,7 @@ const UserSetting = ({ value, child }) => {
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-between gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-6">
               <TextInput
                 label="State / County of Residence"
                 name="lga"
@@ -260,7 +262,7 @@ const UserSetting = ({ value, child }) => {
               </SelectInput>
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-between gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-6">
               <div className={`flex flex-col w-full gap-4 relative`}>
                 <p className="text-sm font-medium  text-[#2D133A]">
                   Are you mixed ethnicity?
@@ -294,7 +296,7 @@ const UserSetting = ({ value, child }) => {
               <div className="w-full h-[0.5px] bg-[#e4e7ec9c] mt-4 mb-12" />
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-between gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-6">
               <SelectInput label="Level of Education" name="educationLevel">
                 <option value={child.educationLevel}>
                   {capitalize(child.educationLevel)}
@@ -309,7 +311,7 @@ const UserSetting = ({ value, child }) => {
               <TextInput label="Profession" name="profession" type="text" />
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-between gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-6">
               <SelectInput label="Employment Status" name="employmentStatus">
                 <option value="">Select option</option>
                 {employmentStatusOptions.map((option) => (
@@ -319,30 +321,20 @@ const UserSetting = ({ value, child }) => {
                 ))}
               </SelectInput>
 
-              <TextInput
-                label="something"
-                name="something"
-                classname="hidden sm:flex sm:invisible"
-                readOnly
-              />
+              <div className="hidden md:block w-full min-w-0" aria-hidden="true" />
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-between gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-6">
               <TextArea
                 label="What are your short and medium term qualification and professional plans?"
                 name="professionalPlans"
                 rows="10"
                 placeholder="Enter..."
               />
-              <TextInput
-                label="something"
-                name="something"
-                classname="hidden sm:flex sm:invisible"
-                readOnly
-              />
+              <div className="hidden md:block w-full min-w-0" aria-hidden="true" />
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-between gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-6">
               <SelectInput
                 label="Are you willing to relocate?"
                 name="isWillingToRelocate"
@@ -371,11 +363,11 @@ const UserSetting = ({ value, child }) => {
               <div className="w-full h-[0.5px] bg-[#e4e7ec9c] mt-4 mb-12" />
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-between gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-6">
               <SelectInput
                 label="Are you a revert?"
                 name="isARevert"
-                defaultValue={String(child.isARevert)}
+
               >
                 <option value="true">Yes</option>
                 <option value="false">No</option>
@@ -385,7 +377,7 @@ const UserSetting = ({ value, child }) => {
          <SelectInput
                 label="Which Sect do you belong to?"
                 name="sect"
-                defaultValue={String(child.sect)}
+
               >
             <option value="SUNNI">Sunni</option>
             <option value="SHIA">Shi'a</option>
@@ -395,7 +387,7 @@ const UserSetting = ({ value, child }) => {
           </SelectInput>
         </div>
 
-            <div className="flex flex-col sm:flex-row justify-between gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-6">
               <SelectInput
                 label="Do you belong to any Islamic Organization?"
                 name="belongsToIslamicOrganization"
@@ -412,7 +404,7 @@ const UserSetting = ({ value, child }) => {
               />
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-between gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-6">
               <TextInput
                 type="text"
                 label="Speakers/Scholars you listen to"
@@ -429,7 +421,7 @@ const UserSetting = ({ value, child }) => {
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-between gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-6">
               <SelectInput label="Pattern of salat" name="salatPattern">
                 <option value="">Select option</option>
                 {salatOptions.map((option) => (
@@ -439,17 +431,12 @@ const UserSetting = ({ value, child }) => {
                 ))}
               </SelectInput>
 
-              <TextInput
-                type="text"
-                label="If yes, specify"
-                name="relocationType"
-                classname="hidden sm:flex sm:invisible"
-              />
+              <div className="hidden md:block w-full min-w-0" aria-hidden="true" />
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-between gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-6">
               <TextArea
-                classname="w-full sm:w-[640px]"
+                classname="w-full max-w-full min-w-0"
                 rows="10"
                 label="Describe your Islamic practice"
                 name="descriptionOfIslamicPractice"
@@ -471,7 +458,7 @@ const UserSetting = ({ value, child }) => {
 
             <div className="flex flex-col gap-10">
               <TextArea
-                classname="w-full sm:w-[640px]"
+                classname="w-full max-w-full min-w-0"
                 rows="10"
                 label="Tell us about you"
                 name="about"
@@ -479,14 +466,14 @@ const UserSetting = ({ value, child }) => {
               />
 
               <TextArea
-                classname="w-full sm:w-[640px]"
+                classname="w-full max-w-full min-w-0"
                 rows="10"
                 label="Tell us about your education and job"
                 name="aboutEducationAndJob"
               />
 
               <TextArea
-                classname="w-full sm:w-[640px]"
+                classname="w-full max-w-full min-w-0"
                 rows="10"
                 label="Tell us how you dress"
                 name="aboutDressing"
@@ -496,15 +483,15 @@ const UserSetting = ({ value, child }) => {
 
           <div className="w-full h-[0.5px] bg-[#e4e7ec9c] my-8" />
 
-          <div className="w-full flex gap-8 justify-end items-center">
+          <div className="w-full flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 justify-end items-stretch sm:items-center">
             <button
               type="button"
-              className="bg-white text-[#2D133A] hover:text-white hover:bg-[#2D133A] border border-[#2D133A] w-[150px] py-[10px] rounded-lg font-medium flex items-center justify-center transition-all duration-300"
+              className="bg-white text-[#2D133A] hover:text-white hover:bg-[#2D133A] border border-[#2D133A] w-full sm:w-auto min-w-[140px] max-w-full py-[10px] rounded-lg font-medium flex items-center justify-center transition-all duration-300"
             >
               Cancel
             </button>
             <button
-              className="bg-[#BA9FFE] hover:bg-[#a37eff] text-white w-[150px] py-[10px] rounded-lg font-medium flex items-center justify-center transition-all duration-300"
+              className="bg-[#BA9FFE] hover:bg-[#a37eff] text-white w-full sm:w-auto min-w-[140px] max-w-full py-[10px] rounded-lg font-medium flex items-center justify-center transition-all duration-300"
               type="submit"
             >
               Save Changes

@@ -12,6 +12,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { initialValues, validationSchema } from "../data/initialValues";
 import { useAuthContext } from "../context/AuthContext";
 import { userRegistration } from "../services/index.js";
+import { safeJsonParse } from "../utils.js";
 
 const CongratulationsRegister = lazy(() =>
   import("../screens/CongratulationsRegister")
@@ -76,7 +77,7 @@ export default function ProfileSetupForm() {
 
   const [formData, setFormData] = useState(() => {
     const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
-    return saved ? { ...initialValues, ...JSON.parse(saved) } : initialValues;
+    return saved ? { ...initialValues, ...safeJsonParse(saved, {}) } : initialValues;
   });
 
   const formikRef = useRef();
@@ -182,9 +183,7 @@ export default function ProfileSetupForm() {
   };
 
   const renderForm = () => {
-    const { activeStep, loading, completed } = state;
-    console.log(activeStep);
-
+    const { loading, completed } = state;
     if (loading) {
       return (
         <Suspense fallback={<div>Loading...</div>}>

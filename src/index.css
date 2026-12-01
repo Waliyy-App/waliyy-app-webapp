@@ -89,10 +89,24 @@ main {
   -webkit-animation: spin-slow 10s linear infinite;
 }
 
-@media only screen and (max-width: 767px) {
-  .rmsc .dropdown-container {
-    width: 80vw;
-  }
+.rmsc .dropdown-container {
+  width: 100% !important;
+  max-width: 100%;
+}
+
+.rmsc .dropdown-content {
+  z-index: 50;
+  max-height: 210px;
+  overflow-y: auto;
+  box-shadow: 0 10px 25px rgba(45, 19, 58, 0.14);
+  border-radius: 0.5rem;
+}
+
+.rmsc-drop-up .rmsc .dropdown-content {
+  top: auto !important;
+  bottom: 100% !important;
+  margin-top: 0 !important;
+  margin-bottom: 6px !important;
 }
 
 @media only screen and (max-width: 640px) {
@@ -106,24 +120,13 @@ main {
   }
 }
 
-@media only screen and (min-width: 768px) and (max-width: 1071px) {
-  .rmsc .dropdown-container {
-    width: 250px;
-  }
-}
-
-@media only screen and (min-width: 1072px) and (max-width: 1279px) {
-  .rmsc .dropdown-container {
-    width: 300px;
-  }
-}
-
-@media only screen and (min-width: 1280px) {
-  .rmsc .dropdown-container {
-    width: 350px;
-  }
-}
-
 .hero-section {
   background: linear-gradient(to bottom, #a37eff37, #fff4f6);
+}
+
+@media only screen and (max-width: 1023px) {
+  .Toastify__toast-container--bottom-right {
+    bottom: 6rem;
+    right: 1rem;
+  }
 }

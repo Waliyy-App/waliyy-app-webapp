@@ -157,12 +157,11 @@ const About = () => {
           They like each other and want to get married… <br /> Excellent news!!!
           <br />
           <br />
-          Contact your local masjid and follow their nikah process. Don’t forget
-          that all important pre-marriage counselling. - it is highly
-          recommended.
+          Contact your local masjid and follow their nikah process. We also
+          recommend completing premarital counselling before the nikah.
           <br />
           <br />
-          WaliyyApp wishes you a happy married life.
+          WaliyyApp wishes you a happy and blessed married life.
         </p>
       </div>
     </div>

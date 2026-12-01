@@ -8,28 +8,26 @@ import { toast } from 'react-toastify';
 
 const PaymentConfirmation = () => {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState();
-  const [orderID, setOrderID] = useState();
+  const [loading, setLoading] = useState(false);
   const planID = localStorage.getItem('selectedOrderId');
 
   const { token } = useAuthContext();
 
   useEffect(() => {
     const fetchOrderID = async () => {
+      if (!token || !planID) return;
       setLoading(true);
       try {
-        const res = await getOrderID(planID, token);
-        setOrderID(res);
-        console.log(orderID);
+        await getOrderID(planID, token);
       } catch (error) {
-        toast.error(error.response?.data?.message || 'Error fetching data');
+        toast.error(error.response?.data?.message || 'Unable to confirm your payment right now.');
       } finally {
         setLoading(false);
       }
     };
 
     fetchOrderID();
-  }, [token, planID, orderID]);
+  }, [token, planID]);
 
   useEffect(() => {
     const timer = setTimeout(() => {

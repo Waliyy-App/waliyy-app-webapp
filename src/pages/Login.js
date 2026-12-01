@@ -81,7 +81,6 @@ const Login = () => {
       } else {
         toast.error(message || "Login failed");
       }
-      console.log(error);
     } finally {
       setLoading(false);
     }
@@ -100,7 +99,6 @@ const Login = () => {
           ? "Too many requests. Please wait a few minutes before trying again."
           : error?.response?.data?.message || "Failed to resend PIN"
       );
-      console.log(error);
     } finally {
       setLoading(false);
     }
@@ -121,7 +119,6 @@ const Login = () => {
           ? "Too many attempts. Please wait about 5 minutes before trying again."
           : error?.response?.data?.message || "Invalid verification code"
       );
-      console.log(error);
     } finally {
       setLoading(false);
     }
@@ -131,7 +128,7 @@ const Login = () => {
       {loading ? (
         <Loader />
       ) : (
-        <div className="w-[360px] sm:w-[400px] px-5 sm:px-0 mx-auto py-24">
+        <div className="mx-auto w-full max-w-[400px] px-4 py-16 sm:px-0 sm:py-24">
           <div className="flex flex-col items-center jutify-center mb-20">
             <p className="text-2xl text-[#2D133A] font-medium mb-2">
               Welcome Back

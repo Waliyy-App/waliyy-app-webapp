@@ -17,6 +17,7 @@ import {
   reactToLike,
 } from "../../services";
 import { useAuthContext } from "../../context/AuthContext";
+import { safeJsonParse } from "../../utils.js";
 
 const ProfileHeader = ({
   firstName,
@@ -50,7 +51,7 @@ const ProfileHeader = ({
   useEffect(() => {
     const likedStatus = localStorage.getItem(`liked_${id}`);
     if (likedStatus) {
-      setIsLiked(JSON.parse(likedStatus));
+      setIsLiked(safeJsonParse(likedStatus, false));
     }
   }, [id]);
 

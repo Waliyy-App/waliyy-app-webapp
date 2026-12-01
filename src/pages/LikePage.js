@@ -24,24 +24,24 @@ const LikedPage = () => {
   };
 
   return (
-    <div className="flex flex-col sm:flex-row">
+    <div className="flex flex-col lg:flex-row">
       <SidebarComponent isOpen={isOpen} toggleMenu={toggleMenu} />
       <main
         className={`${
-          isOpen ? 'ml-0 sm:ml-[100px]' : 'ml-0 sm:ml-[280px]'
-        }  w-full transition-all duration-300 bg-[#d4c4fb1d]`}
+          isOpen ? 'ml-0 lg:ml-[100px]' : 'ml-0 lg:ml-[280px]'
+        }  w-full min-w-0 min-h-screen transition-all duration-300 bg-[#d4c4fb1d]`}
       >
         <Navigation />
-        <div className="py-[64px] px-8">
+        <div className="pt-8 pb-24 lg:py-[64px] px-4 sm:px-8">
           {' '}
           <Tabs
             value={value}
             onChange={handleChange}
             textColor="inherit"
-            className="overflow-scroll"
             indicatorColor="secondary"
-            aria-label="icon position tabs example"
-            centered
+            aria-label="likes tabs"
+            variant="scrollable"
+            scrollButtons="auto"
           >
             <Tab
               icon={<MoodIcon />}

@@ -146,17 +146,16 @@ const Register = () => {
 
   return (
     <div className="w-100 bg-white">
-      <div className="w-[360px] sm:w-[480px] px-5 sm:px-0 mx-auto py-24">
+      <div className="mx-auto w-full max-w-[480px] px-4 py-16 sm:px-0 sm:py-24">
         <div className="flex flex-col items-center jutify-center mb-20">
           <p className="text-2xl text-center text-[#2D133A] font-medium mb-8">
-            Create your Account - Embark on a journey of love, faith, and
-            connection...
+            Create your account and begin your journey toward a meaningful, faith centred marriage.
           </p>
           <div className="flex flex-col gap-2 bg-[#c9b3ff] text-[#2D133A] p-6 text-xl rounded">
             <p className="font-bold">
-              *Sisters will provide Wali/Mahram's details after verification
+              Sisters can provide Wali or Mahram details after verification.
             </p>
-            <p className="font-bold">*BROTHERS - Register with your own details.</p>
+            <p className="font-bold">Brothers should register with their own details.</p>
           </div>
         </div>
         <Formik

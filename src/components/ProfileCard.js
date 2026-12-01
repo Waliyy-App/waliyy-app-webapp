@@ -56,23 +56,23 @@ const ProfileCard = ({
             />
           </div>
 
-          <div className="text-[#2D133A] mt-8">
-            <div className="flex items-center gap-2 text-2xl font-bold">
-              <p>{isSubscribed ? (displayID || 'Waliyy User') : 'Waliyy User'}</p>
-              <BsFillDiamondFill className="h-2 w-2" />
-              <p>{age}</p>
+          <div className="text-[#2D133A] mt-8 min-w-0">
+            <div className="flex items-center gap-2 text-xl sm:text-2xl font-bold min-w-0">
+              <p className="truncate min-w-0">{isSubscribed ? (displayID || 'Waliyy User') : 'Waliyy User'}</p>
+              <BsFillDiamondFill className="h-2 w-2 flex-shrink-0" />
+              <p className="flex-shrink-0">{age}</p>
             </div>
 
-            <div className="flex items-end gap-1 mb-2">
-              <LocationOnIcon />
-              <p className="text-sm font-light capitalize">
-                {lga}, {residence}
+            <div className="flex items-center gap-1 mb-2 min-w-0">
+              <LocationOnIcon className="flex-shrink-0" fontSize="small" />
+              <p className="text-sm font-light capitalize truncate min-w-0">
+                {lga ? `${lga}, ` : ''}{residence}
               </p>
             </div>
 
-            <div className="flex items-center gap-1">
-              <WorkIcon />
-              <p className="text-sm font-light capitalize">{profession}</p>
+            <div className="flex items-center gap-1 min-w-0">
+              <WorkIcon className="flex-shrink-0" fontSize="small" />
+              <p className="text-sm font-light capitalize truncate min-w-0">{profession}</p>
             </div>
           </div>
         </div>

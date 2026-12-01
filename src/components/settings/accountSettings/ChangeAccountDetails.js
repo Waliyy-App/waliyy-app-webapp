@@ -4,11 +4,12 @@ import { toast } from 'react-toastify';
 import { TextInput } from '../../../common/form';
 import { addAlternateEmail } from '../../../services';
 import { useAuthContext } from '../../../context/AuthContext';
+import { getErrorMessage, safeJsonParse } from '../../../utils.js';
 
 const ChangeAccountDetails = () => {
   const [disabled, setIsDisabled] = useState(false);
   const user = localStorage.getItem('user');
-  const userObject = JSON.parse(user);
+  const userObject = safeJsonParse(user, {});
   const { token } = useAuthContext();
 
   const initialValues = {
@@ -29,7 +30,7 @@ const ChangeAccountDetails = () => {
           );
           toast.success(res?.message);
         } catch (error) {
-          toast.error(error.response.data.message);
+          toast.error(getErrorMessage(error, 'Could not update your email'));
         } finally {
           setIsDisabled(false);
         }

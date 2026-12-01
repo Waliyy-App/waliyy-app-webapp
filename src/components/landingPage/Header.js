@@ -4,8 +4,8 @@ import { Link } from 'react-router-dom';
 
 const Header = () => {
   return (
-    <div className="pt-24 w-full md:w-4/5 mx-auto rounded-t-[48px] mt-8 hero-section">
-      <div className="flex flex-col items-center justify-center w-4/5 md:w-[600px] mx-auto ">
+    <div className="mx-auto mt-8 w-full rounded-t-[48px] pt-16 hero-section md:w-4/5 md:pt-24">
+      <div className="mx-auto flex w-full max-w-[600px] flex-col items-center justify-center px-4">
         <div className="flex gap-9 flex-col items-center justify-center text-[#2D133A]">
           <h1 className="text-capitalize font-bold text-2xl sm:text-3xl text-center">
             Embark on a journey of love, faith and connection...
@@ -19,14 +19,14 @@ const Header = () => {
           </p>
           <Link
             to="/sign-up"
-            className="flex items-center justify-center w-[340px] rounded-3xl h-12 bg-[#BA9FFE] text-white hover:bg-[#a37eff] font-medium box-shadow-profile transition-all duration-300"
+            className="flex h-12 w-full max-w-[340px] items-center justify-center rounded-3xl bg-[#BA9FFE] font-medium text-white transition-all duration-300 hover:bg-[#a37eff] box-shadow-profile"
           >
             Get Started
           </Link>
         </div>
 
         <div className="mt-20">
-          <img src={WebappImage} alt="web app" className="" />
+          <img src={WebappImage} alt="web app" className="h-auto max-w-full" />
         </div>
       </div>
     </div>

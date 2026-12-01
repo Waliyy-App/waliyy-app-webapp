@@ -11,6 +11,7 @@ import ShieldIcon from "@mui/icons-material/Shield";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
+import NotificationsIcon from "@mui/icons-material/Notifications";
 import Logo from "../../assets/logo/logo-nobg-cropped.png";
 import LogoIcon from "../../assets/logo/logo-icon.png";
 
@@ -18,6 +19,7 @@ const navItems = [
   { to: "/admin", label: "Overview", Icon: DashboardIcon, exact: true },
   { to: "/admin/users", label: "Users", Icon: PeopleIcon },
   { to: "/admin/matches", label: "Matches", Icon: FavoriteIcon },
+  { to: "/admin/notifications", label: "Notifications", Icon: NotificationsIcon },
   { to: "/admin/subscriptions", label: "Subscribers", Icon: ShieldIcon }, // Using ShieldIcon temporarily or VerifiedUserIcon
   { to: "/admin/promo-subscribers", label: "Sept Promo Subs", Icon: CardGiftcardIcon },
 ];
@@ -124,7 +126,7 @@ const AdminLayout = ({ children }) => {
     <div className="flex min-h-screen bg-[#F7F3FF]">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden sm:flex flex-col fixed inset-y-0 left-0 bg-white border-r border-purple-100 shadow-sm transition-all duration-300 z-20 overflow-y-auto ${
+        className={`hidden lg:flex flex-col fixed inset-y-0 left-0 bg-white border-r border-purple-100 shadow-sm transition-all duration-300 z-20 overflow-y-auto ${
           collapsed ? "w-[80px] px-2 py-6" : "w-[260px] px-6 py-8"
         }`}
       >
@@ -132,7 +134,7 @@ const AdminLayout = ({ children }) => {
       </aside>
 
       {/* Mobile Header */}
-      <div className="sm:hidden fixed top-0 left-0 right-0 z-30 bg-white border-b border-purple-100 shadow-sm flex items-center justify-between px-4 py-3">
+      <div className="fixed left-0 right-0 top-0 z-30 flex items-center justify-between border-b border-purple-100 bg-white px-4 py-3 shadow-sm lg:hidden">
         <NavLink to="/admin">
           <img src={LogoIcon} alt="Waliyy" className="h-9 w-9 object-contain" />
         </NavLink>
@@ -152,11 +154,11 @@ const AdminLayout = ({ children }) => {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div
-          className="sm:hidden fixed inset-0 z-20 bg-black bg-opacity-40"
+          className="fixed inset-0 z-40 bg-black bg-opacity-40 lg:hidden"
           onClick={() => setMobileOpen(false)}
         >
           <aside
-            className="absolute top-0 left-0 h-full w-[260px] bg-white px-6 py-8 flex flex-col shadow-xl"
+            className="absolute left-0 top-0 flex h-full w-[min(85vw,280px)] flex-col overflow-y-auto bg-white px-6 py-8 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <SidebarContent />
@@ -166,11 +168,11 @@ const AdminLayout = ({ children }) => {
 
       {/* Main Content */}
       <main
-        className={`flex-1 transition-all duration-300 ${
-          collapsed ? "sm:ml-[80px]" : "sm:ml-[260px]"
-        } pt-16 sm:pt-0 min-h-screen`}
+        className={`w-full min-w-0 flex-1 transition-all duration-300 ${
+          collapsed ? "lg:ml-[80px]" : "lg:ml-[260px]"
+        } pt-16 lg:pt-0 min-h-screen`}
       >
-        <div className="p-6 md:p-10">{children}</div>
+        <div className="mx-auto w-full max-w-[1800px] p-4 sm:p-6 xl:p-10">{children}</div>
       </main>
     </div>
   );

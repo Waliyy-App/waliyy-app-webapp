@@ -19,10 +19,10 @@ const SelectPlanType = () => {
     };
 
     return (
-        <div className="flex flex-col sm:flex-row min-h-screen bg-[#f8f7ff]">
+        <div className="flex flex-col lg:flex-row min-h-screen bg-[#f8f7ff]">
             <SidebarComponent isOpen={isOpen} toggleMenu={toggleMenu} />
             <main
-                className={`${isOpen ? "ml-0 sm:ml-[100px]" : "ml-0 sm:ml-[280px]"
+                className={`${isOpen ? "ml-0 lg:ml-[100px]" : "ml-0 lg:ml-[280px]"
                     } flex-1 transition-all duration-300`}
             >
                 <Navigation />

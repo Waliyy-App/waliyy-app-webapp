@@ -285,7 +285,7 @@ const AdminPromoSubscribers = () => {
 
             {/* Desktop table */}
             <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full min-w-[640px] text-sm">
                 <thead className="bg-[#F7F3FF] text-[#2D133A] font-bold">
                   <tr>
                     <th className="text-left px-5 py-4 w-12">#</th>

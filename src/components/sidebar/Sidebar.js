@@ -8,16 +8,21 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import SettingsIcon from '@mui/icons-material/Settings';
 // import PersonSearchIcon from '@mui/icons-material/PersonSearch';
+import ExploreIcon from '@mui/icons-material/Explore';
 import AccountBoxIcon from '@mui/icons-material/AccountBox';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import NotificationsIcon from '@mui/icons-material/Notifications';
+import Badge from '@mui/material/Badge';
+import { useNotifications } from '../../context/NotificationContext';
 
 const SidebarComponent = ({ isOpen, toggleMenu }) => {
   const location = useLocation();
   const childId = localStorage.getItem('childId');
+  const { unreadCount } = useNotifications();
 
   return (
     <React.Fragment>
-      <div className="h-screen hidden sm:flex ">
+      <div className="h-screen hidden lg:flex">
         <aside
           className={` ${isOpen ? 'w-[100px] px-2' : 'w-[280px] px-8'
             } bg-[#F2EEFB] py-8 flex flex-col justify-between 2xl:justify-start fixed inset-y-0 left-0 h-screen 2xl:h-full transition-all duration-300 overflow-y-auto`}
@@ -77,7 +82,31 @@ const SidebarComponent = ({ isOpen, toggleMenu }) => {
                 <FavoriteIcon /> {isOpen ? '' : 'Match'}
               </NavLink>
 
-              
+              <NavLink
+                to="/explore"
+                className={`flex items-center py-2 px-3 h-[64px] gap-3 rounded-md font-semibold hover:text-white hover:bg-[#BA9FFE] transition duration-300 ${isOpen && 'justify-center'
+                  }  ${location.pathname === '/explore'
+                    ? 'text-white bg-[#BA9FFE] box-shadow-style'
+                    : 'text-[#2D133A]'
+                  }`}
+              >
+                <ExploreIcon /> {isOpen ? '' : 'Explore'}
+              </NavLink>
+
+              <NavLink
+                to="/notifications"
+                className={`flex items-center py-2 px-3 h-[64px] gap-3 rounded-md font-semibold hover:text-white hover:bg-[#BA9FFE] transition duration-300 ${isOpen && 'justify-center'
+                  }  ${location.pathname === '/notifications'
+                    ? 'text-white bg-[#BA9FFE] box-shadow-style'
+                    : 'text-[#2D133A]'
+                  }`}
+              >
+                <Badge badgeContent={unreadCount} max={99} color="error">
+                  <NotificationsIcon />
+                </Badge>
+                {isOpen ? '' : 'Notifications'}
+              </NavLink>
+
               <NavLink
                 to={`/profile/${childId}`}
                 state={{ from: 'profile' }}

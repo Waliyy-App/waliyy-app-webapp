@@ -48,14 +48,12 @@ const ProfileDetails = () => {
     getChildDetails();
   }, [id, token]);
 
-  console.log(child);
-
   return (
-    <div className="flex flex-col sm:flex-row">
+    <div className="flex flex-col lg:flex-row">
       <SidebarComponent isOpen={isOpen} toggleMenu={toggleMenu} />
       <main
-        className={`${isOpen ? 'ml-0 sm:ml-[100px]' : 'ml-0 sm:ml-[280px]'
-          } w-full transition-all duration-300`}
+        className={`${isOpen ? 'ml-0 lg:ml-[100px]' : 'ml-0 lg:ml-[280px]'
+          } w-full min-w-0 transition-all duration-300`}
       >
         <Navigation />
         {loading ? (

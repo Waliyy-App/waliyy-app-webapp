@@ -98,7 +98,7 @@ const AdminSubscribers = () => {
         <span className="text-sm font-semibold text-purple-600 bg-purple-100 px-3 py-1 rounded-full">{users.length} Active</span>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-[#F7F3FF] text-[#2D133A] font-bold">
             <tr>
               <th className="text-left px-5 py-4 w-12">#</th>

@@ -1,9 +1,11 @@
 import axios from "axios";
 
-const API_BASE_URL = "https://api.waliyyapp.com/api/v1";
+const API_BASE_URL =
+  process.env.REACT_APP_API_BASE_URL || "https://api.waliyyapp.com/api/v1";
 const apiService = axios.create({
   baseURL: API_BASE_URL,
   responseType: "json",
+  timeout: 20000,
 });
 
 // ─── Dashboard Metrics ────────────────────────────────────────────────────────
@@ -116,6 +118,54 @@ export const adminDeleteSubscription = async (token, subscriptionId) => {
   const response = await apiService.delete(`/admin/subscriptions/${subscriptionId}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
+  return response.data;
+};
+
+// ─── Notifications ─────────────────────────────────────────────────────────
+
+/**
+ * Fetch admin notification history.
+ * Endpoint: GET /notifications/admin?page=&limit=&category=
+ */
+export const getAdminNotifications = async (token, { page = 1, limit = 20, category = "" } = {}) => {
+  const response = await apiService.get(
+    `/notifications/admin?page=${page}&limit=${limit}${category ? `&category=${category}` : ""}`,
+    { headers: { Authorization: `Bearer ${token}` } }
+  );
+  return response.data;
+};
+
+/**
+ * Fetch notification delivery / read statistics.
+ * Endpoint: GET /notifications/admin/stats
+ */
+export const getAdminNotificationStats = async (token) => {
+  const response = await apiService.get("/notifications/admin/stats", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return response.data;
+};
+
+/**
+ * Compose and send (or schedule) a notification.
+ * Endpoint: POST /notifications
+ */
+export const sendAdminNotification = async (token, payload) => {
+  const response = await apiService.post("/notifications", payload, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return response.data;
+};
+
+/**
+ * Search recipients for the "specific users" audience.
+ * Endpoint: GET /notifications/recipients?search=&limit=
+ */
+export const getNotificationRecipients = async (token, search = "", limit = 50) => {
+  const response = await apiService.get(
+    `/notifications/recipients?search=${encodeURIComponent(search)}&limit=${limit}`,
+    { headers: { Authorization: `Bearer ${token}` } }
+  );
   return response.data;
 };
 
