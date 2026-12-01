@@ -9,6 +9,7 @@ import Trash from "../../assets/illustrations/trash-bin.svg";
 import Disable from "../../assets/illustrations/disable.svg";
 import { useAuthContext } from "../../context/AuthContext.js";
 import { deleteAccount, deleteChild, getChildren } from "../../services";
+import { getErrorMessage } from "../../utils.js";
 
 const AccountSettings = ({ value }) => {
 	const [isModalOpen, setIsModalOpen] = useState(false);
@@ -41,7 +42,7 @@ const AccountSettings = ({ value }) => {
 			logOut();
 			navigate("/");
 		} catch (err) {
-			toast.error(err.response.data.message);
+			toast.error(getErrorMessage(err, 'Please try again'));
 		}
 	};
 
@@ -58,7 +59,7 @@ const AccountSettings = ({ value }) => {
 			else navigate("/get-started");
 			closeModalB();
 		} catch (err) {
-			toast.error(err.response.data.message);
+			toast.error(getErrorMessage(err, 'Please try again'));
 		}
 	};
 

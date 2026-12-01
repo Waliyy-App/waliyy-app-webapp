@@ -2,10 +2,11 @@ import React from "react";
 import { ReactComponent as FemaleIcon } from "../../assets/illustrations/female-illus.svg";
 import { ReactComponent as MaleIcon } from "../../assets/illustrations/male-illus.svg";
 import { Link } from "react-router-dom";
+import { safeJsonParse } from "../../utils.js";
 
 const SettingsHeader = ({ childId, child }) => {
 	const user = localStorage.getItem("user");
-	const userObject = JSON.parse(user);
+	const userObject = safeJsonParse(user, {});
 
 	return (
 		<div className="flex flex-col sm:flex-row items-center sm:items-end justify-between py-8 gap-4">

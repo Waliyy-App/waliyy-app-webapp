@@ -7,7 +7,7 @@ const Section = () => {
       <div className="w-full">
        
         <div className="bg-[#FFF4F6] dark:bg-[#FFF4F6] px-6 sm:px-12 py-12 -my-2 ">
-          <div className=" w-4/5 mx-auto flex flex-col sm:flex-row items-center justify-center gap-10">
+          <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-center gap-10 lg:flex-row">
             <div className="text-[#2D133A] w-full sm:w-3/5 lg:w-[600px] ">
               <p className="text-2xl font-bold mb-3">Nigerian Heritage</p>
               <p className="text-lg">
@@ -18,7 +18,7 @@ const Section = () => {
               </p>
             </div>
             <div className="w-full sm:w-2/5">
-              <img src={Illusone} alt="" />
+              <img src={Illusone} alt="" className="h-auto max-w-full" />
             </div>
           </div>
         </div>

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import AdminLayout from "./AdminLayout";
 import { useAuthContext } from "../../context/AuthContext";
+import { getErrorMessage } from "../../utils.js";
 import {
   getAdminNotifications,
   getAdminNotificationStats,
@@ -67,6 +68,8 @@ const formatDate = (value) =>
       })
     : "—";
 
+const unwrap = (res, fallback) => res?.data ?? res ?? fallback;
+
 const AdminNotifications = () => {
   const { token } = useAuthContext();
 
@@ -77,8 +80,10 @@ const AdminNotifications = () => {
   const [recipientSearch, setRecipientSearch] = useState("");
   const [recipients, setRecipients] = useState([]);
   const [searchingRecipients, setSearchingRecipients] = useState(false);
+  const [recipientError, setRecipientError] = useState(null);
 
   const [stats, setStats] = useState(null);
+  const [statsError, setStatsError] = useState(null);
   const [history, setHistory] = useState([]);
   const [historyTotal, setHistoryTotal] = useState(0);
   const [historyPage, setHistoryPage] = useState(1);
@@ -94,10 +99,13 @@ const AdminNotifications = () => {
     if (!token) return;
     try {
       setLoadingStats(true);
+      setStatsError(null);
       const res = await getAdminNotificationStats(token);
-      setStats(res?.data ?? res ?? {});
+      setStats(unwrap(res, {}));
     } catch (err) {
-      console.error("Failed to load notification stats:", err);
+      // Stats are supplementary; keep the compose flow usable if they fail.
+      setStats(null);
+      setStatsError(getErrorMessage(err, "Could not load notification stats"));
     } finally {
       setLoadingStats(false);
     }
@@ -112,12 +120,11 @@ const AdminNotifications = () => {
         limit: LIMIT,
         category: overrides.category ?? historyCategory,
       });
-      const data = res?.data ?? res ?? {};
+      const data = unwrap(res, {});
       setHistory(data.items ?? []);
       setHistoryTotal(data.total ?? 0);
     } catch (err) {
-      toast.error("Failed to load notification history.");
-      console.error(err);
+      toast.error(getErrorMessage(err, "Failed to load notification history."));
     } finally {
       setHistoryLoading(false);
     }
@@ -134,17 +141,22 @@ const AdminNotifications = () => {
   useEffect(() => {
     if (form.audience !== "USERS" || !token) {
       setRecipients([]);
+      setRecipientError(null);
       return;
     }
     let active = true;
     const timer = setTimeout(async () => {
       try {
         setSearchingRecipients(true);
+        setRecipientError(null);
         const res = await getNotificationRecipients(token, recipientSearch, 50);
-        const data = res?.data ?? res ?? {};
+        const data = unwrap(res, {});
         if (active) setRecipients(data.users ?? []);
       } catch (err) {
-        console.error("Failed to search recipients:", err);
+        if (active) {
+          setRecipients([]);
+          setRecipientError(getErrorMessage(err, "Could not search recipients."));
+        }
       } finally {
         if (active) setSearchingRecipients(false);
       }
@@ -191,6 +203,7 @@ const AdminNotifications = () => {
     setCriteria(EMPTY_CRITERIA);
     setSelectedUsers([]);
     setRecipientSearch("");
+    setRecipientError(null);
   };
 
   const buildPayload = () => {
@@ -242,7 +255,7 @@ const AdminNotifications = () => {
     try {
       setSending(true);
       const res = await sendAdminNotification(token, payload);
-      const data = res?.data ?? res ?? {};
+      const data = unwrap(res, {});
       toast.success(
         data.scheduled
           ? `Scheduled for ${formatDate(data.scheduledAt)}.`
@@ -256,8 +269,7 @@ const AdminNotifications = () => {
       setHistoryPage(1);
       fetchHistory({ page: 1, category: historyCategory });
     } catch (err) {
-      toast.error(err?.response?.data?.message || "Failed to send notification.");
-      console.error(err);
+      toast.error(getErrorMessage(err, "Failed to send notification."));
     } finally {
       setSending(false);
     }
@@ -291,6 +303,12 @@ const AdminNotifications = () => {
           </div>
         ))}
       </div>
+
+      {statsError && (
+        <p className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-800">
+          ⚠️ {statsError}
+        </p>
+      )}
 
       {stats?.byCategory && Object.keys(stats.byCategory).length > 0 && (
         <div className="mb-8 flex flex-wrap items-center gap-2">
@@ -435,7 +453,10 @@ const AdminNotifications = () => {
                     <input
                       type="text"
                       value={recipientSearch}
-                      onChange={(e) => setRecipientSearch(e.target.value)}
+                      onChange={(e) => {
+                        setRecipientSearch(e.target.value);
+                        setRecipientError(null);
+                      }}
                       placeholder="Search by name or email…"
                       className="flex-1 text-sm outline-none"
                     />
@@ -456,8 +477,13 @@ const AdminNotifications = () => {
                       ))}
                     </div>
                   )}
+                  {recipientError && (
+                    <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-600">
+                      {recipientError}
+                    </p>
+                  )}
                   <div className="mt-3 max-h-48 overflow-y-auto divide-y divide-gray-50">
-                    {recipients.length === 0 && !searchingRecipients ? (
+                    {recipients.length === 0 && !searchingRecipients && !recipientError ? (
                       <p className="text-sm text-gray-400 py-3 text-center">No matching users.</p>
                     ) : (
                       recipients.map((user) => {
@@ -648,7 +674,7 @@ const AdminNotifications = () => {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[640px] text-sm">
               <thead className="bg-[#F7F3FF] text-[#2D133A] font-bold">
                 <tr>
                   <th className="text-left px-5 py-4">Notification</th>

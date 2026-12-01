@@ -1,7 +1,17 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useRef } from "react";
 import { useCookies } from "react-cookie";
-import { decodeToken } from "../utils.js";
-import { getCurrentPlan } from "../services/index.js";
+import { decodeToken, safeJsonParse } from "../utils.js";
+import { getCurrentPlan, logoutFunc } from "../services/index.js";
+import { getAdminMetrics } from "../services/adminService.js";
+
+const APP_STORAGE_KEYS = [
+  "user",
+  "children",
+  "childId",
+  "isOpen",
+  "selectedOrderId",
+  "last_visit_date",
+];
 
 export const AuthContext = React.createContext({
   isLoggedIn: false,
@@ -21,27 +31,42 @@ export const AuthContextProvider = ({ children }) => {
   const [childId, setChildId] = useState("");
   const [authLoading, setAuthLoading] = useState(true); // 🆕 Track loading state
   const [activePlan, setActivePlan] = useState(null);
-
-  const checkTokenExpiration = () => {
-    if (token) {
-      const decodedToken = decodeToken(token);
-      const currentTime = Date.now() / 1000;
-
-      if (decodedToken.exp < currentTime) {
-        logOut();
-      }
-    }
-  };
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminLoading, setAdminLoading] = useState(false);
+  const loggingOutRef = useRef(false);
 
   function handleChildId(id) {
     localStorage.setItem("childId", id);
     setChildId(id);
   }
 
+  // The JWT does not carry a role, so the admin UI gate is confirmed against
+  // an admin-only endpoint. Client-side user data is never trusted for this.
+  async function verifyAdminAccess(tokenToCheck, userData) {
+    if (!tokenToCheck || userData?.role !== "ADMIN") {
+      setIsAdmin(false);
+      return false;
+    }
+
+    setAdminLoading(true);
+    try {
+      await getAdminMetrics(tokenToCheck);
+      setIsAdmin(true);
+      return true;
+    } catch {
+      setIsAdmin(false);
+      return false;
+    } finally {
+      setAdminLoading(false);
+    }
+  }
+
   function storeAuthCookie(data) {
     setCookie("waliyy_user", data.token, {
       path: "/",
       maxAge: 3600 * 24 * 1, // 1 day
+      secure: window.location.protocol === "https:",
+      sameSite: "Lax",
     });
     localStorage.setItem("user", JSON.stringify(data.user));
     const singleChildList = data.children ? data.children.slice(0, 1) : [];
@@ -59,23 +84,53 @@ export const AuthContextProvider = ({ children }) => {
     setIsLoggedIn(true);
   }
 
-  function logOut() {
+  async function logOut() {
+    if (loggingOutRef.current) return;
+    loggingOutRef.current = true;
+    const tokenToRevoke = token || cookies.waliyy_user;
+
+    // Best-effort server-side revocation; local logout must always proceed.
+    if (tokenToRevoke) {
+      try {
+        await logoutFunc(tokenToRevoke);
+      } catch {
+        // Already invalid/expired sessions are expected to fail here.
+      }
+    }
+
     removeCookie("waliyy_user", { path: "/" });
+    APP_STORAGE_KEYS.forEach((key) => localStorage.removeItem(key));
+    setToken("");
     setUser(null);
-    localStorage.clear();
+    setData({});
+    setChildId("");
+    setActivePlan(null);
+    setIsAdmin(false);
     setIsLoggedIn(false);
+    loggingOutRef.current = false;
   }
 
   useEffect(() => {
     const initAuth = () => {
-      if (cookies.waliyy_user) {
-        setToken(cookies.waliyy_user);
+      const storedToken = cookies.waliyy_user;
+      const decodedToken = storedToken ? decodeToken(storedToken) : null;
+      const isExpired =
+        decodedToken?.exp && decodedToken.exp < Date.now() / 1000;
+
+      if (storedToken && isExpired) {
+        logOut();
+        setAuthLoading(false);
+        return;
+      }
+
+      if (storedToken) {
+        setToken(storedToken);
         setIsLoggedIn(true);
-        const userData = JSON.parse(localStorage.getItem("user"));
-        const childrenData = JSON.parse(localStorage.getItem("children")); // 🆕 Retrieve children
+        const userData = safeJsonParse(localStorage.getItem("user"), null);
+        const childrenData = safeJsonParse(localStorage.getItem("children"), []);
         setUser(userData);
         setData((prev) => ({ ...prev, children: childrenData })); // 🆕 Set children in data
-        
+
         // Initialize childId from localStorage if not already set
         const storedChildId = localStorage.getItem("childId");
         if (storedChildId && storedChildId !== "undefined" && storedChildId !== "null") {
@@ -85,8 +140,6 @@ export const AuthContextProvider = ({ children }) => {
           localStorage.setItem("childId", id);
           setChildId(id);
         }
-
-        checkTokenExpiration();
       }
       setAuthLoading(false);
     };
@@ -102,12 +155,27 @@ export const AuthContextProvider = ({ children }) => {
           const res = await getCurrentPlan(token);
           setActivePlan(res?.data);
         } catch (err) {
-          console.error("Error fetching active plan:", err);
+          console.warn(
+            "Active plan check failed:",
+            err?.response?.status || "client",
+            err?.response?.data?.message || err?.message || "Unknown error"
+          );
+          setActivePlan(null);
         }
       }
     };
     fetchActivePlan();
   }, [token]);
+
+  // Recheck admin access when the token/user identity changes.
+  useEffect(() => {
+    if (!token || !user) {
+      setIsAdmin(false);
+      return;
+    }
+    verifyAdminAccess(token, user);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, user?.id, user?.role]);
 
   return (
     <AuthContext.Provider
@@ -124,6 +192,8 @@ export const AuthContextProvider = ({ children }) => {
         authLoading,
         activePlan,
         setActivePlan,
+        isAdmin,
+        adminLoading,
       }}
     >
       {children}

@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 
 const HeroSection = () => {
   return (
-    <div className=" flex flex-col items-center justify-center py-24 w-full hero-section">
-      <div className="flex gap-9 flex-col items-center justify-center text-white w-full sm:w-[600px] mx-auto">
+    <div className="flex w-full flex-col items-center justify-center px-4 py-16 hero-section sm:py-24">
+      <div className="mx-auto flex w-full max-w-[600px] flex-col items-center justify-center gap-6 text-white sm:gap-9">
         <h1 className="text-capitalize font-bold text-2xl sm:text-3xl text-center">
           Embark on a journey of love, faith and connection...
         </h1>
@@ -15,7 +15,7 @@ const HeroSection = () => {
         </p>
         <Link
           to="/sign-up"
-          className="flex items-center justify-center w-[340px] rounded-3xl h-12 bg-[#BA9FFE] text-white hover:bg-[#a37eff] font-medium box-shadow-profile transition-all duration-300"
+          className="flex h-12 w-full max-w-[340px] items-center justify-center rounded-3xl bg-[#BA9FFE] font-medium text-white transition-all duration-300 hover:bg-[#a37eff] box-shadow-profile"
         >
           Get Started 
         </Link>

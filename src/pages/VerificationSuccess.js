@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import { useAuthContext } from "../context/AuthContext";
+import { safeJsonParse } from "../utils.js";
 
 const VerificationSuccess = () => {
     const navigate = useNavigate();
@@ -28,9 +29,7 @@ const VerificationSuccess = () => {
         if (!canProceed) return;
 
         // Retrieve existing setup data if any
-        const setupData = JSON.parse(
-            localStorage.getItem("profileSetupForm") || "{}"
-        );
+        const setupData = safeJsonParse(localStorage.getItem("profileSetupForm"), {}) || {};
 
         // Prepare Wali details if female
         const waliDetails = isFemale

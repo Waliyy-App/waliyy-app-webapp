@@ -14,8 +14,7 @@ const BlogList = () => {
         const posts = await getDatabase();
         setPosts(posts);
       } catch (err) {
-        setError('Failed to load blog posts');
-        console.error(err);
+        setError('Blog posts are unavailable right now. Please check back later.');
       } finally {
         setLoading(false);
       }
@@ -43,7 +42,7 @@ const BlogList = () => {
   if (posts.length === 0) {
     return (
       <div className="text-center py-12 text-gray-500">
-        No blog posts available yet
+        Blog posts will be available here soon.
       </div>
     );
   }

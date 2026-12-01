@@ -12,7 +12,7 @@ const ProtectedRoute = () => {
       const decodedToken = decodeToken(token);
       const currentTime = Date.now() / 1000;
 
-      if (decodedToken.exp < currentTime) {
+      if (decodedToken?.exp && decodedToken.exp < currentTime) {
         logOut();
         return false;
       }

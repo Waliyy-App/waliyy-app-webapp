@@ -135,7 +135,7 @@ const ResetPassword = () => {
   if (isSuccess) {
     return (
       <div className="w-100 flex justify-center items-center bg-white h-screen">
-        <div className="w-[360px] sm:w-[400px] px-5 sm:px-0 mx-auto text-center">
+        <div className="mx-auto w-full max-w-[400px] px-4 text-center sm:px-0">
           <FaCheckCircle className="text-green-500 text-6xl mx-auto mb-6" />
           <h2 className="text-2xl text-[#2D133A] font-bold mb-4">Success!</h2>
           <p className="text-[#665e6b] mb-8">Password changed successfully!</p>
@@ -156,7 +156,7 @@ const ResetPassword = () => {
         <Loader />
       ) : (
         <div className="w-100 flex justify-center items-center bg-white h-screen">
-          <div className="w-[360px] sm:w-[400px] px-5 sm:px-0 mx-auto py-10">
+          <div className="mx-auto w-full max-w-[400px] px-4 py-10 sm:px-0">
             <div className="flex flex-col items-center jutify-center mb-10">
               <p className="text-2xl text-[#2D133A] font-medium mb-2">
                 {step === 1 ? 'Verify OTP' : 'Reset your Password'}

@@ -197,7 +197,7 @@ const AdminUsers = () => {
       {/* Table */}
       <div className="bg-white rounded-2xl border border-purple-50 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[720px] text-sm">
             <thead className="bg-[#F7F3FF] text-[#2D133A] font-bold">
               <tr>
                 <th className="text-left px-5 py-4 w-12">#</th>
@@ -207,7 +207,7 @@ const AdminUsers = () => {
                 <th className="text-left px-5 py-4 hidden md:table-cell">Phone</th>
                 <th className="text-left px-5 py-4 hidden lg:table-cell">Gender</th>
                 <th className="text-left px-5 py-4">Status</th>
-                <th className="text-left px-5 py-4 hidden sm:table-cell">Joined</th>
+                <th className="text-left px-5 py-4 hidden xl:table-cell">Joined</th>
                 <th className="text-left px-5 py-4">Actions</th>
               </tr>
             </thead>
@@ -270,7 +270,7 @@ const AdminUsers = () => {
                     <td className="px-5 py-4">
                       <StatusBadge blocked={user.blocked} isEmailVerified={user.isEmailVerified} />
                     </td>
-                    <td className="px-5 py-4 text-gray-500 hidden sm:table-cell">
+                    <td className="px-5 py-4 text-gray-500 hidden xl:table-cell">
                       {new Date(user.createdAt).toLocaleDateString("en-GB", {
                         day: "2-digit", month: "short", year: "numeric",
                       })}

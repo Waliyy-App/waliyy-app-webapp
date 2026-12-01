@@ -54,8 +54,9 @@ const NotificationBell = () => {
   }, [open]);
 
   const toggle = () => {
-    setOpen((value) => !value);
-    refresh();
+    const next = !open;
+    setOpen(next);
+    if (next) refresh({ silent: true });
   };
 
   const handleItemClick = (item) => {
@@ -84,8 +85,8 @@ const NotificationBell = () => {
       </button>
 
       {open && (
-        <div className="absolute top-14 right-0 w-[340px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-purple-100 z-[110] overflow-hidden">
-          <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-purple-50">
+        <div className="fixed left-4 right-4 top-16 z-[130] flex max-h-[calc(100vh-5rem)] flex-col overflow-hidden rounded-2xl border border-purple-100 bg-white shadow-2xl sm:left-auto sm:right-8 sm:w-[340px]">
+          <div className="flex flex-shrink-0 items-start justify-between gap-3 border-b border-purple-50 px-5 py-4">
             <div>
               <p className="font-extrabold text-[#2D133A]">Notifications</p>
               <p className="text-xs text-gray-400 mt-0.5">
@@ -112,7 +113,7 @@ const NotificationBell = () => {
               </p>
             </div>
           ) : (
-            <div className="max-h-[360px] overflow-y-auto divide-y divide-gray-50">
+            <div className="min-h-0 flex-1 divide-y divide-gray-50 overflow-y-auto">
               {recent.map((item) => {
                 const meta = CATEGORY_META[item.category] || CATEGORY_META.account;
                 const Icon = ICONS[meta.icon] || InfoIcon;
@@ -159,7 +160,7 @@ const NotificationBell = () => {
               setOpen(false);
               navigate("/notifications");
             }}
-            className="w-full flex items-center justify-center gap-2 py-3.5 bg-[#F7F3FF] text-[#7E3FF2] font-bold text-sm hover:bg-[#ede3ff] transition"
+            className="flex w-full flex-shrink-0 items-center justify-center gap-2 bg-[#F7F3FF] py-3.5 text-sm font-bold text-[#7E3FF2] transition hover:bg-[#ede3ff]"
           >
             View all notifications <ArrowForwardIcon sx={{ fontSize: 16 }} />
           </button>

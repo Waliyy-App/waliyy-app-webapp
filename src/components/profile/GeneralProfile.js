@@ -27,7 +27,7 @@ const GeneralProfile = () => {
 
   const navigate = useNavigate();
   const { token } = useAuthContext();
-console.log(childId)
+
   const toggleMenu = () => {
     setIsOpen(!isOpen);
   };
@@ -68,7 +68,7 @@ console.log(childId)
       getChildDetails();
     }
   }, [childId, token, id, location.state]);
-console.log(child)
+
   const goBack = () => {
     navigate(-1);
   };
@@ -77,12 +77,12 @@ console.log(child)
   const isSubscribed = !!activePlan;
 
   return (
-    <div className="flex flex-col sm:flex-row">
+    <div className="flex flex-col lg:flex-row">
       <SidebarComponent isOpen={isOpen} toggleMenu={toggleMenu} />
       <main
         className={`${
-          isOpen ? "ml-0 sm:ml-[100px]" : "ml-0 sm:ml-[280px]"
-        } py-[64px] px-8 w-full transition-all duration-300`}
+          isOpen ? "ml-0 lg:ml-[100px]" : "ml-0 lg:ml-[280px]"
+        } w-full min-w-0 py-6 px-4 transition-all duration-300 sm:px-8`}
       >
         {loading ? (
           <Loader />

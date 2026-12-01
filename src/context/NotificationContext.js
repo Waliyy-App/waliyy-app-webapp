@@ -3,6 +3,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -21,6 +22,8 @@ const POLL_MS = 20000;
 const PAGE_SIZE = 20;
 
 const NotificationContext = createContext({
+  category: "all",
+  setCategory: async () => {},
   notifications: [],
   unreadCount: 0,
   total: 0,
@@ -35,9 +38,13 @@ const NotificationContext = createContext({
   removeNotification: async () => {},
 });
 
+const getErrorMessage = (error, fallback) =>
+  error?.response?.data?.message ?? error?.message ?? fallback;
+
 export const NotificationProvider = ({ children }) => {
   const { token, isLoggedIn } = useAuthContext();
 
+  const [category, setCategoryState] = useState("all");
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [total, setTotal] = useState(0);
@@ -47,10 +54,12 @@ export const NotificationProvider = ({ children }) => {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
 
+  const categoryRef = useRef("all");
   const notificationsRef = useRef([]);
   const knownIdsRef = useRef(new Set());
   const initialisedRef = useRef(false);
   const inFlightRef = useRef(false);
+  const requestIdRef = useRef(0);
 
   notificationsRef.current = notifications;
 
@@ -66,20 +75,28 @@ export const NotificationProvider = ({ children }) => {
 
   /** Fetch page 1 + authoritative unread count. Safe to call repeatedly. */
   const loadNotifications = useCallback(
-    async ({ silent = false } = {}) => {
-      if (!token || !isLoggedIn || inFlightRef.current) return;
+    async ({ silent = false, reset = false } = {}) => {
+      if (!token || !isLoggedIn) return;
+      if (inFlightRef.current && !reset) return;
+
+      const requestId = ++requestIdRef.current;
       inFlightRef.current = true;
       if (silent) setRefreshing(true);
       else setLoading(true);
-      setError(null);
+      if (!silent) setError(null);
 
       try {
         const [listResult, countResult] = await Promise.allSettled([
-          getMyNotifications(token, { page: 1, limit: PAGE_SIZE }),
+          getMyNotifications(token, {
+            page: 1,
+            limit: PAGE_SIZE,
+            category: categoryRef.current,
+          }),
           getUnreadNotificationCount(token),
         ]);
 
         if (listResult.status === "rejected") throw listResult.reason;
+        if (requestId !== requestIdRef.current) return;
 
         const list = normalizeListResponse(listResult.value);
         const count =
@@ -87,22 +104,25 @@ export const NotificationProvider = ({ children }) => {
             ? normalizeCountResponse(countResult.value)
             : list.unreadCount;
 
-        const merged = mergeUnique(notificationsRef.current, list.items);
+        const base = reset ? [] : notificationsRef.current;
+        const merged = mergeUnique(base, list.items);
         notificationsRef.current = merged;
 
-        const fresh = initialisedRef.current
-          ? list.items.filter((item) => item.id && !knownIdsRef.current.has(item.id))
-          : [];
+        const fresh =
+          !reset && initialisedRef.current
+            ? list.items.filter((item) => item.id && !knownIdsRef.current.has(item.id))
+            : [];
         list.items.forEach((item) => item.id && knownIdsRef.current.add(item.id));
         initialisedRef.current = true;
 
         setNotifications(merged);
-        setTotal(list.total || merged.length);
+        setTotal(list.total ?? merged.length);
         setPage(1);
         setHasMore(list.items.length === PAGE_SIZE && merged.length < (list.total || 0));
         setUnreadCount(
           typeof count === "number" ? count : merged.filter((item) => !item.isRead).length
         );
+        setError(null);
 
         if (fresh.length > 0) {
           toast.info(
@@ -111,26 +131,59 @@ export const NotificationProvider = ({ children }) => {
           );
         }
       } catch (err) {
-        if (!silent) {
-          setError(err?.response?.data?.message || err?.message || "Could not load notifications");
-        }
+        if (requestId !== requestIdRef.current) return;
+        const message = getErrorMessage(err, "Could not load notifications");
+        setError(message);
+        if (!silent) toast.error(message);
       } finally {
-        inFlightRef.current = false;
-        setLoading(false);
-        setRefreshing(false);
+        if (requestId === requestIdRef.current) {
+          inFlightRef.current = false;
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     },
     [token, isLoggedIn, mergeUnique]
   );
 
-  const refresh = useCallback(() => loadNotifications(), [loadNotifications]);
+  const refresh = useCallback(
+    (options) => loadNotifications(options),
+    [loadNotifications]
+  );
+
+  const setCategory = useCallback(
+    (next) => {
+      const value = next || "all";
+      if (categoryRef.current === value) return;
+
+      categoryRef.current = value;
+      setCategoryState(value);
+
+      knownIdsRef.current = new Set();
+      initialisedRef.current = false;
+      notificationsRef.current = [];
+
+      setNotifications([]);
+      setPage(1);
+      setHasMore(false);
+      setTotal(0);
+      setError(null);
+
+      loadNotifications({ reset: true });
+    },
+    [loadNotifications]
+  );
 
   const loadMore = useCallback(async () => {
     if (!token || !isLoggedIn || !hasMore || inFlightRef.current) return;
     inFlightRef.current = true;
     try {
       const list = normalizeListResponse(
-        await getMyNotifications(token, { page: page + 1, limit: PAGE_SIZE })
+        await getMyNotifications(token, {
+          page: page + 1,
+          limit: PAGE_SIZE,
+          category: categoryRef.current,
+        })
       );
       const merged = mergeUnique(notificationsRef.current, list.items);
       notificationsRef.current = merged;
@@ -138,8 +191,11 @@ export const NotificationProvider = ({ children }) => {
       setNotifications(merged);
       setPage((p) => p + 1);
       setHasMore(list.items.length === PAGE_SIZE && merged.length < (list.total || 0));
+      setError(null);
     } catch (err) {
-      toast.error(err?.response?.data?.message || "Could not load more notifications");
+      const message = getErrorMessage(err, "Could not load more notifications");
+      setError(message);
+      toast.error(message);
     } finally {
       inFlightRef.current = false;
     }
@@ -164,7 +220,7 @@ export const NotificationProvider = ({ children }) => {
         notificationsRef.current = previous;
         setNotifications(previous);
         setUnreadCount((count) => count + 1);
-        toast.error(err?.response?.data?.message || "Could not update notification");
+        toast.error(getErrorMessage(err, "Could not update notification"));
       }
     },
     [token]
@@ -186,7 +242,7 @@ export const NotificationProvider = ({ children }) => {
       notificationsRef.current = previous;
       setNotifications(previous);
       setUnreadCount(previousCount);
-      toast.error(err?.response?.data?.message || "Could not mark all as read");
+      toast.error(getErrorMessage(err, "Could not mark all as read"));
     }
   }, [token, unreadCount]);
 
@@ -207,7 +263,7 @@ export const NotificationProvider = ({ children }) => {
         setNotifications(previous);
         setTotal((value) => value + 1);
         if (!target.isRead) setUnreadCount((count) => count + 1);
-        toast.error(err?.response?.data?.message || "Could not delete notification");
+        toast.error(getErrorMessage(err, "Could not delete notification"));
       }
     },
     [token]
@@ -216,12 +272,17 @@ export const NotificationProvider = ({ children }) => {
   // Polling (chosen delivery method) + immediate resync on foreground/focus.
   useEffect(() => {
     if (!isLoggedIn || !token) {
+      categoryRef.current = "all";
+      setCategoryState("all");
       knownIdsRef.current = new Set();
       initialisedRef.current = false;
       notificationsRef.current = [];
       setNotifications([]);
       setUnreadCount(0);
       setTotal(0);
+      setPage(1);
+      setHasMore(false);
+      setError(null);
       return undefined;
     }
 
@@ -242,23 +303,43 @@ export const NotificationProvider = ({ children }) => {
     };
   }, [isLoggedIn, token, loadNotifications]);
 
+  const value = useMemo(
+    () => ({
+      category,
+      setCategory,
+      notifications,
+      unreadCount,
+      total,
+      hasMore,
+      loading,
+      refreshing,
+      error,
+      refresh,
+      loadMore,
+      markAsRead,
+      markAllAsRead,
+      removeNotification,
+    }),
+    [
+      category,
+      setCategory,
+      notifications,
+      unreadCount,
+      total,
+      hasMore,
+      loading,
+      refreshing,
+      error,
+      refresh,
+      loadMore,
+      markAsRead,
+      markAllAsRead,
+      removeNotification,
+    ]
+  );
+
   return (
-    <NotificationContext.Provider
-      value={{
-        notifications,
-        unreadCount,
-        total,
-        hasMore,
-        loading,
-        refreshing,
-        error,
-        refresh,
-        loadMore,
-        markAsRead,
-        markAllAsRead,
-        removeNotification,
-      }}
-    >
+    <NotificationContext.Provider value={value}>
       {children}
     </NotificationContext.Provider>
   );

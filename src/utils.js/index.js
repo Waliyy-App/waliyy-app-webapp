@@ -1,9 +1,24 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
+export const safeJsonParse = (raw, fallback = null) => {
+	if (raw === null || raw === undefined || raw === '') return fallback;
+	try {
+		return JSON.parse(raw);
+	} catch {
+		return fallback;
+	}
+};
+
+export const getErrorMessage = (error, fallback = 'Something went wrong') =>
+	error?.response?.data?.message ??
+	error?.response?.data?.error ??
+	error?.message ??
+	fallback;
+
 export const usePersistedState = (key, defaultValue) => {
-	// Retrieve the value from the cookie storage or use the default value
-	const storedValue = JSON.parse(localStorage.getItem(key)) || defaultValue;
+	// Retrieve the value from storage safely, ignoring malformed JSON.
+	const storedValue = safeJsonParse(localStorage.getItem(key), defaultValue);
 	const [value, setValue] = useState(storedValue);
 
 	useEffect(() => {
@@ -37,12 +52,16 @@ export const capitalize = (value) => {
 };
 
 export const toCurrency = (number, country = "en-NG") => {
+	if (number === undefined || number === null || Number.isNaN(Number(number))) {
+		return '—';
+	}
+
 	const formatter = new Intl.NumberFormat(country, {
 		style: "currency",
 		currency: country === "en-NG" ? "NGN" : "GBP",
 	});
 
-	return formatter.format(number).split(".00")[0];
+	return formatter.format(Number(number)).split(".00")[0];
 };
 
 export const useResetScrollPosition = () => {

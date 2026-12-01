@@ -145,7 +145,7 @@ const AdminMatches = () => {
       {/* Table */}
       <div className="bg-white rounded-2xl border border-purple-50 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-[#F7F3FF] text-[#2D133A] font-bold">
               <tr>
                 <th className="text-left px-5 py-4">#</th>

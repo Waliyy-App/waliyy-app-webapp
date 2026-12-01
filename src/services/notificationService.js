@@ -1,9 +1,11 @@
 import axios from "axios";
 
-const API_BASE_URL = "https://api.waliyyapp.com/api/v1";
+const API_BASE_URL =
+  process.env.REACT_APP_API_BASE_URL || "https://api.waliyyapp.com/api/v1";
 const apiService = axios.create({
   baseURL: API_BASE_URL,
   responseType: "json",
+  timeout: 20000,
 });
 
 const authHeaders = (token) => ({ headers: { Authorization: `Bearer ${token}` } });

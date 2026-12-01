@@ -52,25 +52,19 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { FaFacebook, FaTiktok, FaInstagram, FaEnvelope, FaPhone } from 'react-icons/fa';
 import { FiMapPin } from 'react-icons/fi';
 import { useAuthContext } from '../../context/AuthContext';
-import { logoutFunc } from '../../services';
 import { toast } from 'react-toastify';
 
 const Footer = () => {
   const navigate = useNavigate();
-  const { isLoggedIn, token, logOut } = useAuthContext();
+  const { isLoggedIn, logOut } = useAuthContext();
 
   const handleLogout = async () => {
     try {
-      if (token) {
-        await logoutFunc(token);
-      }
-      logOut();
-      navigate("/");
-      toast.success("Logged out successfully");
+      await logOut();
+      navigate('/');
+      toast.success('Logged out successfully');
     } catch (error) {
-      console.error("Logout error:", error);
-      logOut();
-      navigate("/login");
+      navigate('/');
     }
   };
 

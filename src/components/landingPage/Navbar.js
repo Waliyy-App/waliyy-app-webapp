@@ -3,14 +3,13 @@ import Logo from "../../assets/logo/logo-nobg-cropped.png";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import MenuIcon from "@mui/icons-material/Menu";
 import { useAuthContext } from "../../context/AuthContext";
-import { logoutFunc } from "../../services";
 import { toast } from "react-toastify";
 
 const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [toggleMobileMenu, setToggleMobileMenu] = useState(false);
-  const { isLoggedIn, token, logOut } = useAuthContext();
+  const { isLoggedIn, logOut } = useAuthContext();
 
   const handleToggle = () => {
     setToggleMobileMenu(!toggleMobileMenu);
@@ -18,31 +17,26 @@ const Navbar = () => {
 
   const handleLogout = async () => {
     try {
-      if (token) {
-        await logoutFunc(token);
-      }
-      logOut();
+      await logOut();
       navigate("/");
       toast.success("Logged out successfully");
     } catch (error) {
-      console.error("Logout error:", error);
-      logOut();
-      navigate("/login");
+      navigate("/");
     }
   };
   return (
-    <div className="px-6 sm:px-12 gap-4 flex justify-between items-center mx-auto bg-white dark:bg-white pb-4">
+    <div className="mx-auto flex w-full max-w-[1800px] items-center justify-between gap-4 bg-white px-4 pb-4 dark:bg-white sm:px-8 xl:px-12">
 
       <NavLink to="/">
-        <img src={Logo} alt="logo" className="w-20" />
+        <img src={Logo} alt="logo" className="w-16 sm:w-20" />
       </NavLink>
 
-      <div className="relative flex sm:hidden">
+      <div className="relative flex lg:hidden">
         <button onClick={handleToggle}>
           <MenuIcon />
         </button>
         {toggleMobileMenu && (
-          <div className="absolute top-5 right-0 bg-white p-10 shadow-xl flex flex-col gap-6 items-center z-[60]">>
+          <div className="absolute right-0 top-10 z-[60] flex max-h-[calc(100vh-6rem)] w-[min(90vw,300px)] flex-col items-center gap-4 overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
             <NavLink
               to="/"
               className={`${location.pathname === '/'
@@ -78,13 +72,13 @@ const Navbar = () => {
               <>
                 <Link
                   to="/dashboard"
-                  className="flex items-center justify-center w-[120px] rounded-3xl h-12 border border-[#BA9FFE] hover:bg-[#BA9FFE] text-[#a37eff] hover:text-white font-medium box-shadow-style transition-all duration-300"
+                  className="flex h-12 w-full max-w-[160px] items-center justify-center rounded-3xl sm:w-[120px] border border-[#BA9FFE] hover:bg-[#BA9FFE] text-[#a37eff] hover:text-white font-medium box-shadow-style transition-all duration-300"
                 >
                   Dashboard
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="flex items-center justify-center w-[120px] rounded-3xl h-12 bg-[#BA9FFE] text-white hover:bg-[#a37eff] font-medium box-shadow-style transition-all duration-300"
+                  className="flex h-12 w-full max-w-[160px] items-center justify-center rounded-3xl sm:w-[120px] bg-[#BA9FFE] text-white hover:bg-[#a37eff] font-medium box-shadow-style transition-all duration-300"
                 >
                   Log Out
                 </button>
@@ -93,13 +87,13 @@ const Navbar = () => {
               <>
                 <Link
                   to="/login"
-                  className="flex items-center justify-center w-[120px] rounded-3xl h-12 border border-[#BA9FFE] hover:bg-[#BA9FFE] text-[#a37eff] hover:text-white font-medium box-shadow-style transition-all duration-300"
+                  className="flex h-12 w-full max-w-[160px] items-center justify-center rounded-3xl sm:w-[120px] border border-[#BA9FFE] hover:bg-[#BA9FFE] text-[#a37eff] hover:text-white font-medium box-shadow-style transition-all duration-300"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/sign-up"
-                  className="flex items-center justify-center w-[120px] rounded-3xl h-12 bg-[#BA9FFE] text-white hover:bg-[#a37eff] font-medium box-shadow-style transition-all duration-300"
+                  className="flex h-12 w-full max-w-[160px] items-center justify-center rounded-3xl sm:w-[120px] bg-[#BA9FFE] text-white hover:bg-[#a37eff] font-medium box-shadow-style transition-all duration-300"
                 >
                   Sign Up
                 </Link>
@@ -109,7 +103,7 @@ const Navbar = () => {
         )}
       </div>
 
-      <div className="hidden sm:flex items-center gap-6">
+      <div className="hidden items-center gap-6 lg:flex">
         <NavLink
           to="/"
           className={`${location.pathname === '/'
@@ -139,18 +133,18 @@ const Navbar = () => {
         </NavLink>
       </div>
 
-      <div className="hidden sm:flex items-center gap-6">
+      <div className="hidden items-center gap-6 lg:flex">
         {isLoggedIn ? (
           <>
             <Link
               to="/dashboard"
-              className="flex items-center justify-center w-[120px] rounded-3xl h-12 border border-[#BA9FFE] hover:bg-[#BA9FFE] text-[#a37eff] hover:text-white font-medium box-shadow-style transition-all duration-300"
+              className="flex h-12 w-full max-w-[160px] items-center justify-center rounded-3xl sm:w-[120px] border border-[#BA9FFE] hover:bg-[#BA9FFE] text-[#a37eff] hover:text-white font-medium box-shadow-style transition-all duration-300"
             >
               Dashboard
             </Link>
             <button
               onClick={handleLogout}
-              className="flex items-center justify-center w-[120px] rounded-3xl h-12 bg-[#BA9FFE] text-white hover:bg-[#a37eff] font-medium box-shadow-style transition-all duration-300"
+              className="flex h-12 w-full max-w-[160px] items-center justify-center rounded-3xl sm:w-[120px] bg-[#BA9FFE] text-white hover:bg-[#a37eff] font-medium box-shadow-style transition-all duration-300"
             >
               Log Out
             </button>
@@ -159,13 +153,13 @@ const Navbar = () => {
           <>
             <Link
               to="/login"
-              className="flex items-center justify-center w-[120px] rounded-3xl h-12 border border-[#BA9FFE] hover:bg-[#BA9FFE] text-[#a37eff] hover:text-white font-medium box-shadow-style transition-all duration-300"
+              className="flex h-12 w-full max-w-[160px] items-center justify-center rounded-3xl sm:w-[120px] border border-[#BA9FFE] hover:bg-[#BA9FFE] text-[#a37eff] hover:text-white font-medium box-shadow-style transition-all duration-300"
             >
               Sign In
             </Link>
             <Link
               to="/sign-up"
-              className="flex items-center justify-center w-[120px] rounded-3xl h-12 bg-[#BA9FFE] text-white hover:bg-[#a37eff] font-medium box-shadow-style transition-all duration-300"
+              className="flex h-12 w-full max-w-[160px] items-center justify-center rounded-3xl sm:w-[120px] bg-[#BA9FFE] text-white hover:bg-[#a37eff] font-medium box-shadow-style transition-all duration-300"
             >
               Sign Up
             </Link>

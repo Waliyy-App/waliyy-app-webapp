@@ -7,7 +7,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import LogoutIcon from '@mui/icons-material/Logout';
 import PersonIcon from '@mui/icons-material/Person';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
-import { getChildren, logoutFunc } from '../../services';
+import { getChildren } from '../../services';
 import { toast } from 'react-toastify';
 import { useAuthContext } from '../../context/AuthContext';
 
@@ -30,16 +30,9 @@ const MobileTopNav = () => {
   };
 
   const handleLogout = async () => {
-    try {
-      const res = await logoutFunc(token);
-      logOut();
-      navigate('/');
-      toast.success(res.message);
-    } catch (error) {
-      toast.error(error.response.data.message);
-      logOut();
-      navigate('/login');
-    }
+    await logOut();
+    navigate('/');
+    toast.success('Logged out successfully');
   };
 
   useEffect(() => {
@@ -54,7 +47,7 @@ const MobileTopNav = () => {
   }, [token]);
 
   return (
-    <div className="sm:hidden flex justify-between items-center bg-white w-full transition-all duration-300 p-6 shadow-2xl sticky top-0 z-[200]">
+    <div className="sticky top-0 z-[200] flex w-full min-w-0 items-center justify-between bg-white p-4 shadow-2xl transition-all duration-300 lg:hidden sm:p-6">
       <Link className="h-[100px] w-[100px]" to="/dashboard">
         <img
           src={Logo}

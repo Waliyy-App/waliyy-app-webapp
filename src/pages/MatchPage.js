@@ -35,26 +35,26 @@ const MatchPage = () => {
   }, [token, childId]);
 
   return (
-    <div className="flex flex-col sm:flex-row">
+    <div className="flex flex-col lg:flex-row">
       <SidebarComponent isOpen={isOpen} toggleMenu={toggleMenu} />
       <main
         className={`${
-          isOpen ? 'ml-0 sm:ml-[100px]' : 'ml-0 sm:ml-[280px]'
-        }  w-full transition-all duration-300 bg-[#d4c4fb1d]`}
+          isOpen ? 'ml-0 lg:ml-[100px]' : 'ml-0 lg:ml-[280px]'
+        }  w-full min-w-0 min-h-screen transition-all duration-300 bg-[#d4c4fb1d]`}
       >
         <Navigation />
         {isLoading ? (
           <Loader />
         ) : (
-          <div className="py-[64px] px-8">
-            <div className="flex flex-col matches?.match?-center justify-center gap-2 text-center px-8 pt-8 pb-[64px]">
+          <div className="pt-8 pb-24 lg:py-[64px] px-4 sm:px-8">
+            <div className="flex flex-col items-center justify-center gap-2 text-center px-2 sm:px-8 pt-4 sm:pt-8 pb-8 sm:pb-[64px]">
               <p className="text-[#BA9FFE]">Match</p>
-              <p className="text-[#2D133A] font-bold text-4xl">
+              <p className="text-[#2D133A] font-bold text-2xl sm:text-4xl">
                 This is who you have matched with.
               </p>
             </div>
             {matches?.match ? (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <ProfileCard
                   state="match"
                   key={matches?.match?.id}
@@ -70,8 +70,8 @@ const MatchPage = () => {
                 />
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center h-[50vh]">
-                <p className="text-white rounded bg-[#2D133A] p-10 text-xl">
+              <div className="flex flex-col items-center justify-center min-h-[40vh] px-4">
+                <p className="text-white rounded-xl bg-[#2D133A] p-6 sm:p-10 text-base sm:text-xl text-center">
                   No matched profile found.
                 </p>
               </div>

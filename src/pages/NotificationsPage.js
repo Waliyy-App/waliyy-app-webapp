@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import SidebarComponent from "../components/sidebar/Sidebar";
 import Navigation from "../components/sidebar/Navigation";
@@ -36,9 +36,10 @@ const FILTERS = [
 
 const NotificationsPage = () => {
   const [isOpen, setIsOpen] = usePersistedState("isOpen", false);
-  const [filter, setFilter] = useState("all");
   const navigate = useNavigate();
   const {
+    category,
+    setCategory,
     notifications,
     unreadCount,
     total,
@@ -53,36 +54,28 @@ const NotificationsPage = () => {
     removeNotification,
   } = useNotifications();
 
-  const visible = useMemo(
-    () =>
-      filter === "all"
-        ? notifications
-        : notifications.filter((item) => item.category === filter),
-    [notifications, filter]
-  );
-
   const handleOpen = (item) => {
     markAsRead(item.id);
     navigate(getNotificationPath(item));
   };
 
   return (
-    <div className="flex flex-col sm:flex-row">
+    <div className="flex flex-col lg:flex-row">
       <SidebarComponent
         isOpen={isOpen}
         toggleMenu={() => setIsOpen(!isOpen)}
       />
       <main
         className={`${
-          isOpen ? "ml-0 sm:ml-[100px]" : "ml-0 sm:ml-[280px]"
-        } w-full transition-all duration-300 bg-[#d4c4fb1d] min-h-screen`}
+          isOpen ? "ml-0 lg:ml-[100px]" : "ml-0 lg:ml-[280px]"
+        } w-full min-w-0 transition-all duration-300 bg-[#d4c4fb1d] min-h-screen`}
       >
         <Navigation />
 
         <div className="py-8 px-4 sm:px-8 max-w-4xl mx-auto">
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-            <div>
+            <div className="min-w-0">
               <h1 className="text-2xl sm:text-3xl font-extrabold text-[#2D133A]">
                 Notifications
               </h1>
@@ -92,10 +85,10 @@ const NotificationsPage = () => {
                   : `${total} message${total === 1 ? "" : "s"}`}
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={refresh}
+                onClick={() => refresh()}
                 disabled={refreshing}
                 className="px-4 py-2 rounded-xl border border-purple-200 text-sm font-bold text-[#7E3FF2] hover:bg-purple-50 disabled:opacity-50 transition"
               >
@@ -119,9 +112,10 @@ const NotificationsPage = () => {
               <button
                 key={key}
                 type="button"
-                onClick={() => setFilter(key)}
+                onClick={() => setCategory(key)}
+                aria-pressed={category === key}
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition ${
-                  filter === key
+                  category === key
                     ? "bg-[#a37eff] text-white shadow"
                     : "bg-white text-[#2D133A] border border-purple-100 hover:bg-purple-50"
                 }`}
@@ -134,6 +128,13 @@ const NotificationsPage = () => {
           {error && (
             <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
               ⚠️ {error}
+              <button
+                type="button"
+                onClick={() => refresh()}
+                className="ml-3 font-bold underline"
+              >
+                Try again
+              </button>
             </div>
           )}
 
@@ -143,27 +144,27 @@ const NotificationsPage = () => {
               <div className="divide-y divide-gray-50">
                 {Array.from({ length: 5 }).map((_, index) => (
                   <div key={index} className="flex gap-3 px-5 py-4 animate-pulse">
-                    <div className="w-10 h-10 rounded-full bg-gray-100" />
-                    <div className="flex-1 space-y-2">
+                    <div className="w-10 h-10 rounded-full bg-gray-100 flex-shrink-0" />
+                    <div className="flex-1 min-w-0 space-y-2">
                       <div className="h-4 bg-gray-100 rounded w-1/3" />
                       <div className="h-3 bg-gray-100 rounded w-3/4" />
                     </div>
                   </div>
                 ))}
               </div>
-            ) : visible.length === 0 ? (
+            ) : notifications.length === 0 ? (
               <div className="px-6 py-16 text-center">
                 <NotificationsNoneIcon sx={{ fontSize: 48 }} className="text-gray-200" />
                 <p className="font-extrabold text-[#2D133A] mt-3">Nothing here yet</p>
                 <p className="text-sm text-gray-400 mt-1">
-                  {filter === "all"
+                  {category === "all"
                     ? "Likes, matches and admin updates will appear here."
-                    : `No ${filter} notifications yet.`}
+                    : `No ${category} notifications yet.`}
                 </p>
               </div>
             ) : (
               <div className="divide-y divide-gray-50">
-                {visible.map((item) => {
+                {notifications.map((item) => {
                   const meta = CATEGORY_META[item.category] || CATEGORY_META.account;
                   const Icon = ICONS[meta.icon] || InfoIcon;
                   return (
@@ -173,7 +174,10 @@ const NotificationsPage = () => {
                       tabIndex={0}
                       onClick={() => handleOpen(item)}
                       onKeyDown={(event) => {
-                        if (event.key === "Enter") handleOpen(item);
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          handleOpen(item);
+                        }
                       }}
                       className={`group flex gap-3 px-4 sm:px-5 py-4 cursor-pointer transition ${
                         !item.isRead ? "bg-[#FAF7FF] hover:bg-[#f2eaff]" : "hover:bg-purple-50/40"
@@ -198,7 +202,7 @@ const NotificationsPage = () => {
                         <p className="text-sm text-gray-600 whitespace-pre-wrap mt-0.5">
                           {item.message}
                         </p>
-                        <div className="flex items-center gap-3 mt-2">
+                        <div className="flex flex-wrap items-center gap-3 mt-2">
                           <span
                             className="text-[11px] font-bold px-2 py-0.5 rounded-full"
                             style={{ backgroundColor: meta.background, color: meta.color }}
@@ -211,11 +215,12 @@ const NotificationsPage = () => {
                         </div>
                       </div>
 
-                      <div className="flex flex-col items-center justify-center gap-2 opacity-70 group-hover:opacity-100">
+                      <div className="flex flex-col items-center justify-center gap-2 opacity-70 group-hover:opacity-100 flex-shrink-0">
                         {!item.isRead && (
                           <button
                             type="button"
                             title="Mark as read"
+                            aria-label="Mark as read"
                             onClick={(event) => {
                               event.stopPropagation();
                               markAsRead(item.id);
@@ -228,6 +233,7 @@ const NotificationsPage = () => {
                         <button
                           type="button"
                           title="Delete"
+                          aria-label="Delete notification"
                           onClick={(event) => {
                             event.stopPropagation();
                             removeNotification(item.id);

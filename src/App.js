@@ -8,7 +8,7 @@ import { ErrorBoundary } from 'react-error-boundary';
 import Register from './pages/Register';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
-// import Explore from './pages/Explore';
+import Explore from './pages/Explore';
 
 import LikePage from './pages/LikePage';
 import MatchPage from './pages/MatchPage';
@@ -40,7 +40,6 @@ import Blogpage from './pages/Blogpage.js';
 import BlogPostPage from './pages/BlogPostPage';
 import Terms from './pages/Terms.js';
 import MaintenanceNotice from './common/MaintananceNotice.js';
-import NotionTest from './services/NotionTest.js';
 import ProfileRequired from './pages/ProfileRequired.js';
 import VerificationSuccess from './pages/VerificationSuccess.js';
 import SelectPlanType from './pages/SelectPlanType.js';
@@ -103,7 +102,14 @@ function App() {
       onReset={() => navigate('/dashboard')}
     >
       <ThemeProvider theme={theme}>
-        <ToastContainer />
+        <ToastContainer
+          position="bottom-right"
+          autoClose={4000}
+          newestOnTop
+          closeOnClick
+          pauseOnHover
+          theme="colored"
+        />
         <AppLayout>
           <Routes>
             <Route exact path="/" element={<LandingPage />} />
@@ -113,7 +119,6 @@ function App() {
             <Route exact path="/terms" element={<Terms />} />
             {/* <Route exact path="/notice" element={<MaintenanceNotice />} />  */}
             <Route path="/blog/:slug" element={<BlogPostPage />} />
-            <Route path="/test" element={<NotionTest />} />
             <Route exact path="*" element={<NoPage />} />
             <Route exact path="/profile-required" element={<ProfileRequired />} />
             <Route exact path="/verification-success" element={<VerificationSuccess />} />
@@ -139,6 +144,7 @@ function App() {
 
             <Route element={<ProtectedRoute />}>
               <Route exact path="/dashboard" element={<Dashboard />} />
+              <Route exact path="/explore" element={<Explore />} />
               <Route
                 exact
                 path="/likes"

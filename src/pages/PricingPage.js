@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 import SidebarComponent from '../components/sidebar/Sidebar';
 import { FiCheck } from 'react-icons/fi';
 import { FaCrown } from 'react-icons/fa';
-import { usePersistedState } from '../utils.js';
+import { getErrorMessage, usePersistedState } from '../utils.js';
 import MobileNav from '../components/sidebar/MobileBottomNav.js';
 import { getPlans, makePayment } from '../services/index.js';
 import { useAuthContext } from '../context/AuthContext.js';
@@ -13,6 +13,23 @@ import Navigation from '../components/sidebar/Navigation.js';
 
 const currencySymbol = (currency) =>
   currency === 'USD' ? '$' : currency === 'GBP' ? '£' : '₦';
+
+const PAYMENT_HOSTS = ['paystack.com', 'paypal.com', 'flutterwave.com'];
+
+// Never navigate the top-level window to an unvalidated server-provided URL.
+const getSafePaymentUrl = (value) => {
+  if (typeof value !== 'string') return null;
+  try {
+    const parsed = new URL(value);
+    const host = parsed.hostname.toLowerCase();
+    const trusted = PAYMENT_HOSTS.some(
+      (domain) => host === domain || host.endsWith(`.${domain}`)
+    );
+    return parsed.protocol === 'https:' && trusted ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+};
 
 const PricingPage = () => {
   const [isOpen, setIsOpen] = usePersistedState('isOpen', false);
@@ -51,7 +68,6 @@ const PricingPage = () => {
   //           const data = await getUsersCount();
   //           setCount(data.data);
   //         } catch (error) {
-  //           toast.error(error.response.data.message);
   //         } finally {
   //           setLoading(false);
   //         }
@@ -81,23 +97,29 @@ const PricingPage = () => {
         planId
       );
 
-      localStorage.setItem('selectedOrderId', res.data.id);
+      const paymentUrl = getSafePaymentUrl(res?.data?.data?.authorization_url);
+      if (!paymentUrl) {
+        toast.error('No valid payment checkout URL received. Please try again.');
+        return;
+      }
 
-      window.location.href = res?.data?.data?.authorization_url;
-      // : res?.data?.paymentLink;
+      if (res?.data?.id) {
+        localStorage.setItem('selectedOrderId', res.data.id);
+      }
+      window.location.href = paymentUrl;
     } catch (error) {
-      toast.error(error.response.data.message || 'Payment failed');
+      toast.error(getErrorMessage(error, 'Payment failed'));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex flex-col sm:flex-row">
+    <div className="flex flex-col lg:flex-row">
       <SidebarComponent isOpen={isOpen} toggleMenu={toggleMenu} />
       <main
-        className={`${isOpen ? 'ml-0 sm:ml-[100px]' : 'ml-0 sm:ml-[280px]'
-          } flex-1 overflow-y-auto transition-all duration-300 bg-[#d4c4fb1d]`}
+        className={`${isOpen ? 'ml-0 lg:ml-[100px]' : 'ml-0 lg:ml-[280px]'
+          } w-full min-w-0 flex-1 overflow-y-auto transition-all duration-300 bg-[#d4c4fb1d]`}
       >
         <Navigation />
         {loading ? (
@@ -119,15 +141,15 @@ const PricingPage = () => {
 
                   <div className="flex flex-col gap-1 pt-4">
                     <h3 className="text-2xl font-bold text-[#2D133A]">♾️ Lifetime Plan</h3>
-                    <p className="text-sm text-[#667085]">Pay once. Never subscribe again.</p>
+                    <p className="text-sm text-[#667085]">Make a single payment and enjoy lifetime access.</p>
 
                     <div className="mt-4">
-                      {!!lifetimePlan.originalAmount && (
-                        <p className="text-lg font-semibold text-[#98A2B3] line-through">
-                          {currencySymbol(lifetimePlan.currency)}
-                          {Number(lifetimePlan.originalAmount).toLocaleString()}
-                        </p>
-                      )}
+                      <p className="text-lg font-semibold text-[#98A2B3] line-through">
+                        {currencySymbol(lifetimePlan.currency)}
+                        {lifetimePlan.originalAmount
+                          ? Number(lifetimePlan.originalAmount).toLocaleString()
+                          : '50,000'}
+                      </p>
                       <div className="flex items-center gap-3">
                         <p className="text-4xl font-extrabold text-[#2D133A]">
                           {currencySymbol(lifetimePlan.currency)}
@@ -138,7 +160,7 @@ const PricingPage = () => {
                         </span>
                       </div>
                       <p className="text-xs text-[#667085] mt-1">
-                        one-time payment · no renewal · never expires
+                        Single payment, no renewal, and no expiry
                       </p>
                     </div>
                   </div>
@@ -165,47 +187,15 @@ const PricingPage = () => {
                   >
                     {hasLifetime ? '✓ Lifetime Active' : 'Get Lifetime Access'}
                   </button>
-                  {!!lifetimePlan.originalAmount && (
-                    <p className="text-center text-xs text-[#667085] mt-3">
-                      Launch offer: {lifetimePlan.discountPercent || 50}% off the{' '}
-                      {currencySymbol(lifetimePlan.currency)}
-                      {Number(lifetimePlan.originalAmount).toLocaleString()} price. Pay once and you
-                      will never be asked to subscribe again.
-                    </p>
-                  )}
+                  <p className="text-center text-xs text-[#667085] mt-3">
+                    This launch offer gives you {lifetimePlan.discountPercent || 50}% off the original price of{' '}
+                    {currencySymbol(lifetimePlan.currency)}
+                    {lifetimePlan.originalAmount
+                      ? Number(lifetimePlan.originalAmount).toLocaleString()
+                      : '50,000'}. Make a single payment and keep lifetime access with no future subscription fees.
+                  </p>
                 </div>
               )}
-
-              <div className="w-[400px] bg-[#F9FAFB] rounded-lg p-8">
-                <div className="flex flex-col gap-2 items-center">
-                  <p className="text-xl text-[#2D133A] font-bold">Free plan</p>
-                  <p className="text-4xl text-[#2D133A] font-bold">₦0/annum</p>
-                  <p className="text-[#667085]">Limited to browsing only.</p>
-                </div>
-
-                <div className="flex flex-col pt-8 pb-10 gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="bg-[#dacdff] h-6 w-6 rounded-full flex items-center justify-center">
-                      <FiCheck className="text-[#2D133A]" />
-                    </div>
-                    <p className="text-[#667085]">View profiles</p>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <div className="bg-[#dacdff] h-6 w-6 rounded-full flex items-center justify-center">
-                      <FiCheck className="text-[#2D133A]" />
-                    </div>
-                    <p className="text-[#667085]">Receive likes from others</p>
-                  </div>
-                </div>
-
-                <button
-                  disabled
-                  className="w-full border text-[#2D133A] font-semibold border-[#2D133A] h-12 rounded-lg"
-                >
-                  Current Plan
-                </button>
-              </div>
 
               {plans
                 ?.filter((plan) => {

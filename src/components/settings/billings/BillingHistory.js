@@ -5,39 +5,37 @@ import { capitalize, toCurrency } from '../../../utils.js';
 
 const BillingHistory = ({ data }) => {
   return (
-    <div className="w-full">
-      <div className="relative overflow-x-auto shadow-md sm:rounded-lg w-full">
-        <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-          <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-            <tr className="w-full">
-              <th scope="col" className="w-full px-6 py-3">
+    <div className="w-full min-w-0 max-w-full">
+      <div className="w-full max-w-full overflow-x-auto rounded-lg shadow-md">
+        <table className="w-full min-w-[520px] text-left text-sm text-gray-500 dark:text-gray-400">
+          <thead className="bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-700 dark:text-gray-400">
+            <tr>
+              <th scope="col" className="w-2/5 px-3 py-3 sm:px-6">
                 Plan
               </th>
-              <th scope="col" className="w-full px-6 py-3">
+              <th scope="col" className="w-1/5 px-3 py-3 sm:px-6">
                 Amount
               </th>
-              <th scope="col" className="w-full px-6 py-3">
+              <th scope="col" className="w-1/5 px-3 py-3 sm:px-6">
                 Due Date
               </th>
-              <th scope="col" className="w-full px-6 py-3">
+              <th scope="col" className="w-1/5 px-3 py-3 sm:px-6">
                 Status
               </th>
             </tr>
           </thead>
           <tbody>
-            <tr className="w-full bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-              <td
-                className="w-full px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white"
-              >
-                {`${data?.plan?.planName} Plan`}
+            <tr className="border-b bg-white hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-600">
+              <td className="px-3 py-4 font-medium text-gray-900 dark:text-white sm:px-6">
+                <span className="block break-words">{`${data?.plan?.planName ?? 'Plan'} Plan`}</span>
               </td>
-              <td className="w-full px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+              <td className="whitespace-nowrap px-3 py-4 font-medium text-gray-900 dark:text-white sm:px-6">
                 {toCurrency(data?.plan?.amount)}
               </td>
-              <td className="w-full px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                {moment(data?.expiresAt).format('MMM DD, YYYY')}
+              <td className="whitespace-nowrap px-3 py-4 font-medium text-gray-900 dark:text-white sm:px-6">
+                {data?.expiresAt ? moment(data.expiresAt).format('MMM DD, YYYY') : '—'}
               </td>
-              <td className="w-full px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+              <td className="whitespace-nowrap px-3 py-4 font-medium text-gray-900 dark:text-white sm:px-6">
                 {capitalize(data?.payment?.status)}
               </td>
             </tr>

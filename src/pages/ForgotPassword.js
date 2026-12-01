@@ -55,7 +55,7 @@ const ForgotPassword = () => {
 				<Loader />
 			) : (
 				<div className="w-100 flex justify-center items-center bg-white h-screen">
-					<div className="w-[360px] sm:w-[400px] px-5 sm:px-0 mx-auto py-24">
+					<div className="mx-auto w-full max-w-[400px] px-4 py-16 sm:px-0 sm:py-24">
 						<div className="flex flex-col items-center jutify-center mb-20">
 							<p className="text-2xl text-[#2D133A] font-medium mb-2">
 								Forgot your password?

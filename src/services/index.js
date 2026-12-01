@@ -1,9 +1,11 @@
 import axios from "axios";
 
-const API_BASE_URL = "https://api.waliyyapp.com/api/v1";
+const API_BASE_URL =
+  process.env.REACT_APP_API_BASE_URL || "https://api.waliyyapp.com/api/v1";
 const apiService = axios.create({
   baseURL: API_BASE_URL,
   responseType: "json",
+  timeout: 20000,
 });
 
 const normalizeEmail = (email) =>
@@ -333,10 +335,11 @@ export const getChild = async (id, accessToken) => {
   }
 };
 
-export const getRecommedations = async (id, accessToken, page, limit) => {
+export const getRecommedations = async (id, accessToken, page, limit, search = "") => {
   try {
+    const searchParam = search && search.trim() ? `&search=${encodeURIComponent(search.trim())}` : "";
     const response = await apiService.get(
-      `/parent/child/${id}/recommendations?page=${page}&limit=${limit}`,
+      `/parent/child/${id}/recommendations?page=${page}&limit=${limit}${searchParam}`,
       {
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -362,10 +365,11 @@ export const getUserById = async (id, accessToken) => {
   }
 };
 
-export const getAllUsers = async (accessToken, page, limit) => {
+export const getAllUsers = async (accessToken, page, limit, search = "") => {
   try {
+    const searchParam = search && search.trim() ? `&search=${encodeURIComponent(search.trim())}` : "";
     const response = await apiService.get(
-      `/parent/?page=${page}&limit=${limit}`,
+      `/parent/?page=${page}&limit=${limit}${searchParam}`,
       {
         headers: {
           Authorization: `Bearer ${accessToken}`,
