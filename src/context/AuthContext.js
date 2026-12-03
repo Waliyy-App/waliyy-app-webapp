@@ -62,12 +62,23 @@ export const AuthContextProvider = ({ children }) => {
   }
 
   function storeAuthCookie(data) {
+    const isAdminLogin = data?.user?.role === "ADMIN";
+
     setCookie("waliyy_user", data.token, {
       path: "/",
       maxAge: 3600 * 24 * 1, // 1 day
       secure: window.location.protocol === "https:",
       sameSite: "Lax",
     });
+    // Make the new token available to the route guards immediately. Waiting for
+    // the cookie effect lets /admin redirect back to /login before the session
+    // is actually recognised.
+    setToken(data.token);
+    setIsAdmin(false);
+    if (isAdminLogin) {
+      // Hold the admin route until the admin-only metrics check has resolved.
+      setAdminLoading(true);
+    }
     localStorage.setItem("user", JSON.stringify(data.user));
     const singleChildList = data.children ? data.children.slice(0, 1) : [];
     localStorage.setItem("children", JSON.stringify(singleChildList)); // 🆕 Persist only the first child profile
