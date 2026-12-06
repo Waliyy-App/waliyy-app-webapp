@@ -126,13 +126,33 @@ export const formatNotificationTime = (value) => {
 /** Map a notification to an existing web route. */
 export const getNotificationPath = (notification) => {
   const data = notification?.data || {};
+  const route = String(data.route || "").toLowerCase();
+  const action = String(data.action || "").toLowerCase();
   const profileId =
     pick(data, ["profileId", "profile_id", "childId", "child_id", "profile", "userId"]) ||
     null;
 
-  if (data.route === "profileSetup" || data.action === "completeProfile") return "/get-started";
-  if (notification?.category === "like" && profileId) return `/profile/${profileId}`;
-  if (notification?.category === "match") return "/match";
+  if (route === "profilesetup" || action === "completeprofile") return "/get-started";
+
+  // Likes and matches always open their list pages. The list is resilient to a
+  // profile that was deleted after the notification was created, whereas
+  // /profile/:id would dead-end on a "not found" screen.
+  if (route === "likes" || notification?.category === "like") return "/likes";
+  if (route === "match" || notification?.category === "match") return "/match";
+
+  // Only explicit profile links should open a profile directly.
+  if ((route === "profile" || action === "viewprofile") && profileId) {
+    return `/profile/${profileId}`;
+  }
+
+  // Admin and account messages are read in the notification list. Focus the
+  // exact row so tapping the bell opens the message that was tapped.
+  if (notification?.category === "admin" || notification?.category === "account") {
+    return notification?.id
+      ? `/notifications?focus=${encodeURIComponent(notification.id)}`
+      : "/notifications";
+  }
+
   if (profileId) return `/profile/${profileId}`;
   return "/notifications";
 };

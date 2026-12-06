@@ -18,6 +18,7 @@ import EventIcon from "@mui/icons-material/Event";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import ScheduleIcon from "@mui/icons-material/Schedule";
+import EmailIcon from "@mui/icons-material/Email";
 
 const CATEGORIES = ["ADMIN", "LIKE", "MATCH", "ACCOUNT", "PROFILE_REMINDER"];
 const LIMIT = 20;
@@ -29,6 +30,7 @@ const EMPTY_FORM = {
   audience: "ALL",
   scheduledAt: "",
   dedupeKey: "",
+  sendEmail: false,
 };
 
 const EMPTY_CRITERIA = {
@@ -213,6 +215,7 @@ const AdminNotifications = () => {
       title: form.title.trim(),
       body: form.body.trim(),
       dedupeKey: form.dedupeKey.trim() || null,
+      sendEmail: Boolean(form.sendEmail),
     };
 
     if (form.audience === "USERS") {
@@ -229,6 +232,10 @@ const AdminNotifications = () => {
       const date = new Date(form.scheduledAt);
       if (Number.isNaN(date.getTime()) || date.getTime() <= Date.now()) {
         toast.error("Schedule time must be in the future.");
+        return null;
+      }
+      if (form.sendEmail) {
+        toast.error("Email can only be sent immediately. Turn off email or clear the schedule time.");
         return null;
       }
       payload.scheduledAt = date.toISOString();
@@ -256,12 +263,16 @@ const AdminNotifications = () => {
       setSending(true);
       const res = await sendAdminNotification(token, payload);
       const data = unwrap(res, {});
+      const emailNote =
+        data.email && data.email.requested
+          ? ` Email: ${data.email.sent} sent${data.email.failed ? `, ${data.email.failed} failed` : ""}.`
+          : "";
       toast.success(
         data.scheduled
           ? `Scheduled for ${formatDate(data.scheduledAt)}.`
           : `Delivered to ${data.created ?? 0} user${data.created === 1 ? "" : "s"}${
               data.duplicates ? ` (${data.duplicates} duplicate(s) skipped)` : ""
-            }.`
+            }.${emailNote}`
       );
       setConfirmOpen(false);
       resetCompose();
@@ -417,6 +428,39 @@ const AdminNotifications = () => {
                 />
                 <span className="text-xs text-gray-400">
                   Prevents the same message being delivered twice to a user.
+                </span>
+              </label>
+
+              <label
+                className={`block md:col-span-2 rounded-xl border-2 p-4 transition ${
+                  form.sendEmail
+                    ? "border-purple-500 bg-purple-50/60"
+                    : "border-gray-100"
+                } ${form.scheduledAt ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}
+              >
+                <span className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={form.sendEmail}
+                    disabled={Boolean(form.scheduledAt)}
+                    onChange={(e) => updateForm("sendEmail", e.target.checked)}
+                    className="accent-purple-600 w-4 h-4 mt-1"
+                  />
+                  <span>
+                    <span className="flex items-center gap-2 text-sm font-bold text-[#2D133A]">
+                      <EmailIcon sx={{ fontSize: 17 }} className="text-purple-500" />
+                      Also send as an email
+                    </span>
+                    <span className="block text-xs text-gray-400 mt-1">
+                      Emails every recipient in this audience (all users or the users you
+                      selected). Email is sent immediately and cannot be scheduled.
+                    </span>
+                    {form.scheduledAt && (
+                      <span className="block text-xs font-semibold text-amber-600 mt-1">
+                        Clear the schedule time to enable email.
+                      </span>
+                    )}
+                  </span>
                 </span>
               </label>
             </div>
@@ -630,6 +674,12 @@ const AdminNotifications = () => {
                     {form.scheduledAt ? formatDate(form.scheduledAt) : "Immediately"}
                   </dd>
                 </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-gray-400">Email</dt>
+                  <dd className="font-bold text-[#2D133A]">
+                    {form.sendEmail ? "Also by email" : "In-app only"}
+                  </dd>
+                </div>
               </dl>
 
               <button
@@ -642,7 +692,7 @@ const AdminNotifications = () => {
                 {form.scheduledAt ? "Schedule notification" : "Send notification"}
               </button>
               <p className="text-xs text-gray-400 text-center mt-3">
-                Members see this in their in-app notification bell.
+                Members see this in their in-app notification bell and on their devices.
               </p>
             </div>
           </div>
@@ -737,6 +787,17 @@ const AdminNotifications = () => {
                         <span className="block text-xs text-gray-400 mt-1">
                           {item.isRead ? "Read" : "Unread"}
                         </span>
+                        {item.emailStatus && item.emailStatus !== "NONE" && (
+                          <span
+                            className={`block text-xs font-semibold mt-1 ${
+                              item.emailStatus === "SENT"
+                                ? "text-emerald-600"
+                                : "text-red-500"
+                            }`}
+                          >
+                            {item.emailStatus === "SENT" ? "Email sent" : "Email failed"}
+                          </span>
+                        )}
                       </td>
                       <td className="px-5 py-4 text-gray-500">
                         {item.scheduledAt && !item.publishedAt
@@ -789,7 +850,8 @@ const AdminNotifications = () => {
               </h3>
             </div>
             <p className="text-sm text-gray-600">
-              It will be delivered to <strong>{audienceSummary}</strong>.
+              It will be delivered to <strong>{audienceSummary}</strong>
+              {form.sendEmail ? " in-app and by email" : " in-app"}.
             </p>
             <div className="mt-4 rounded-xl bg-[#FAF7FF] border border-purple-100 p-4">
               <p className="font-bold text-sm text-[#2D133A]">{form.title}</p>

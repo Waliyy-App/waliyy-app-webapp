@@ -3,12 +3,18 @@ import ProfileCard from '../ProfileCard';
 import { getLikes } from '../../services';
 import { useAuthContext } from '../../context/AuthContext';
 import Loader from '../Loader';
+import useSelectedGender from '../../hooks/useSelectedGender';
+import { canViewGender } from '../../utils/gender';
 
 const LikedYou = () => {
   const [likes, setLikes] = useState([]);
   const [loading, setLoading] = useState(false);
   const { token } = useAuthContext();
+  const { gender: viewerGender, loading: genderLoading } = useSelectedGender();
   const childId = localStorage.getItem('childId');
+  const visibleLikes = likes.filter((item) =>
+    canViewGender(viewerGender, item?.initiator?.gender)
+  );
 
   useEffect(() => {
     const fetchLikes = async () => {
@@ -30,7 +36,7 @@ const LikedYou = () => {
 
   return (
     <div>
-      {loading ? (
+      {loading || genderLoading ? (
         <Loader />
       ) : (
         <React.Fragment>
@@ -40,9 +46,9 @@ const LikedYou = () => {
               These are the people that liked your profile.
             </p>
           </div>
-          {likes.length > 0 ? (
+          {visibleLikes.length > 0 ? (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {likes.map((item) => (
+              {visibleLikes.map((item) => (
                 <ProfileCard
                   state="likedYou"
                   key={item.id}

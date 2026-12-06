@@ -14,6 +14,16 @@ import Navigation from '../components/sidebar/Navigation.js';
 const currencySymbol = (currency) =>
   currency === 'USD' ? '$' : currency === 'GBP' ? '£' : '₦';
 
+const CURRENCY_ORDER = ['NGN', 'GBP', 'USD'];
+
+const formatMoney = (currency, amount) =>
+  `${currencySymbol(currency)}${Number(amount).toLocaleString()}`;
+
+const priceEntries = (prices, key) =>
+  CURRENCY_ORDER.filter((currency) => prices?.[currency]?.[key] != null).map(
+    (currency) => ({ currency, amount: prices[currency][key] })
+  );
+
 const PAYMENT_HOSTS = ['paystack.com', 'paypal.com', 'flutterwave.com'];
 
 // Never navigate the top-level window to an unvalidated server-provided URL.
@@ -81,6 +91,7 @@ const PricingPage = () => {
   const lifetimePlan = plans?.find(
     (plan) => plan.isLifetime || plan.interval === 'lifetime'
   );
+  const lifetimePrices = lifetimePlan?.prices || null;
 
   const handlePayment = async (provider, planId) => {
     if (hasLifetime) {
@@ -141,24 +152,34 @@ const PricingPage = () => {
 
                   <div className="flex flex-col gap-1 pt-4">
                     <h3 className="text-2xl font-bold text-[#2D133A]">♾️ Lifetime Plan</h3>
-                    <p className="text-sm text-[#667085]">Make a single payment and enjoy lifetime access.</p>
 
                     <div className="mt-4">
-                      <p className="text-lg font-semibold text-[#98A2B3] line-through">
-                        {currencySymbol(lifetimePlan.currency)}
-                        {lifetimePlan.originalAmount
-                          ? Number(lifetimePlan.originalAmount).toLocaleString()
-                          : '50,000'}
+                      <p className="text-base font-semibold text-[#98A2B3] line-through">
+                        {lifetimePrices
+                          ? priceEntries(lifetimePrices, 'originalAmount')
+                              .map(({ currency, amount }) => formatMoney(currency, amount))
+                              .join(' · ')
+                          : formatMoney(
+                              lifetimePlan.currency,
+                              lifetimePlan.originalAmount || 50000
+                            )}
                       </p>
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 flex-wrap">
                         <p className="text-4xl font-extrabold text-[#2D133A]">
-                          {currencySymbol(lifetimePlan.currency)}
-                          {Number(lifetimePlan.amount).toLocaleString()}
+                          {formatMoney(lifetimePlan.currency, lifetimePlan.amount)}
                         </p>
                         <span className="bg-[#DCFCE7] text-[#15803D] text-xs font-bold px-2 py-1 rounded-full">
                           SAVE {lifetimePlan.discountPercent || 50}%
                         </span>
                       </div>
+                      {lifetimePrices && (
+                        <p className="text-sm font-semibold text-[#667085] mt-1">
+                          {priceEntries(lifetimePrices, 'amount')
+                            .filter(({ currency }) => currency !== lifetimePlan.currency)
+                            .map(({ currency, amount }) => formatMoney(currency, amount))
+                            .join(' · ')}
+                        </p>
+                      )}
                       <p className="text-xs text-[#667085] mt-1">
                         Single payment, no renewal, and no expiry
                       </p>
@@ -192,7 +213,7 @@ const PricingPage = () => {
                     {currencySymbol(lifetimePlan.currency)}
                     {lifetimePlan.originalAmount
                       ? Number(lifetimePlan.originalAmount).toLocaleString()
-                      : '50,000'}. Make a single payment and keep lifetime access with no future subscription fees.
+                      : '50,000'}.
                   </p>
                 </div>
               )}

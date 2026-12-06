@@ -7,12 +7,16 @@ import { getMatch } from '../services';
 import { useAuthContext } from '../context/AuthContext.js';
 import Loader from '../components/Loader.js';
 import Navigation from '../components/sidebar/Navigation.js';
+import useSelectedGender from '../hooks/useSelectedGender.js';
+import { canViewGender } from '../utils/gender.js';
 
 const MatchPage = () => {
   const [isOpen, setIsOpen] = usePersistedState('isOpen', false);
   const [isLoading, setIsLoading] = useState(false);
   const [matches, setMatches] = useState([]);
   const { token } = useAuthContext();
+  const { gender: viewerGender, loading: genderLoading } = useSelectedGender();
+  const canViewMatch = canViewGender(viewerGender, matches?.match?.gender);
   const childId = localStorage.getItem('childId');
   const toggleMenu = () => {
     setIsOpen(!isOpen);
@@ -43,7 +47,7 @@ const MatchPage = () => {
         }  w-full min-w-0 min-h-screen transition-all duration-300 bg-[#d4c4fb1d]`}
       >
         <Navigation />
-        {isLoading ? (
+        {isLoading || genderLoading ? (
           <Loader />
         ) : (
           <div className="pt-8 pb-24 lg:py-[64px] px-4 sm:px-8">
@@ -53,7 +57,7 @@ const MatchPage = () => {
                 This is who you have matched with.
               </p>
             </div>
-            {matches?.match ? (
+            {canViewMatch ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <ProfileCard
                   state="match"

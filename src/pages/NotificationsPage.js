@@ -1,5 +1,5 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useRef } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import SidebarComponent from "../components/sidebar/Sidebar";
 import Navigation from "../components/sidebar/Navigation";
 import MobileNav from "../components/sidebar/MobileBottomNav";
@@ -37,6 +37,9 @@ const FILTERS = [
 const NotificationsPage = () => {
   const [isOpen, setIsOpen] = usePersistedState("isOpen", false);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const focusId = searchParams.get("focus");
+  const focusRef = useRef(null);
   const {
     category,
     setCategory,
@@ -58,6 +61,11 @@ const NotificationsPage = () => {
     markAsRead(item.id);
     navigate(getNotificationPath(item));
   };
+
+  useEffect(() => {
+    if (!focusId || !focusRef.current) return;
+    focusRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [focusId, notifications]);
 
   return (
     <div className="flex flex-col lg:flex-row">
@@ -170,6 +178,7 @@ const NotificationsPage = () => {
                   return (
                     <div
                       key={item.id}
+                      ref={item.id === focusId ? focusRef : undefined}
                       role="button"
                       tabIndex={0}
                       onClick={() => handleOpen(item)}
@@ -180,6 +189,8 @@ const NotificationsPage = () => {
                         }
                       }}
                       className={`group flex gap-3 px-4 sm:px-5 py-4 cursor-pointer transition ${
+                        item.id === focusId ? "ring-2 ring-inset ring-[#a37eff]" : ""
+                      } ${
                         !item.isRead ? "bg-[#FAF7FF] hover:bg-[#f2eaff]" : "hover:bg-purple-50/40"
                       }`}
                     >
