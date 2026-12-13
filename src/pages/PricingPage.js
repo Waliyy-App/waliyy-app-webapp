@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import SidebarComponent from '../components/sidebar/Sidebar';
 import { FiCheck } from 'react-icons/fi';
@@ -18,11 +18,6 @@ const CURRENCY_ORDER = ['NGN', 'GBP', 'USD'];
 
 const formatMoney = (currency, amount) =>
   `${currencySymbol(currency)}${Number(amount).toLocaleString()}`;
-
-const priceEntries = (prices, key) =>
-  CURRENCY_ORDER.filter((currency) => prices?.[currency]?.[key] != null).map(
-    (currency) => ({ currency, amount: prices[currency][key] })
-  );
 
 const PAYMENT_HOSTS = ['paystack.com', 'paypal.com', 'flutterwave.com'];
 
@@ -48,6 +43,7 @@ const PricingPage = () => {
   const [plans, setPlans] = useState([]);
   const { token, activePlan } = useAuthContext();
   const location = useLocation();
+  const navigate = useNavigate();
   const queryParams = new URLSearchParams(location.search);
   const interval = queryParams.get('interval') || 'annual'; // default to annual if not specified
 
@@ -91,7 +87,32 @@ const PricingPage = () => {
   const lifetimePlan = plans?.find(
     (plan) => plan.isLifetime || plan.interval === 'lifetime'
   );
-  const lifetimePrices = lifetimePlan?.prices || null;
+
+  // The lifetime offer is one product with a price per currency. Show each
+  // currency as its own card, exactly like the annual/monthly plans, while all
+  // cards share the same canonical plan id for checkout.
+  const lifetimeVariants = useMemo(() => {
+    if (!lifetimePlan) return [];
+    const prices = lifetimePlan.prices;
+    const currencies =
+      prices && typeof prices === 'object'
+        ? CURRENCY_ORDER.filter((currency) => prices[currency]?.amount != null)
+        : [lifetimePlan.currency];
+
+    return currencies.map((currency) => ({
+      key: `${lifetimePlan._id || 'lifetime'}-${currency}`,
+      planId: lifetimePlan._id,
+      currency,
+      amount: prices?.[currency]?.amount ?? lifetimePlan.amount,
+      originalAmount:
+        prices?.[currency]?.originalAmount ?? lifetimePlan.originalAmount,
+      discountPercent: lifetimePlan.discountPercent || 50,
+      planDescription: lifetimePlan.planDescription,
+      isCanonical: currency === lifetimePlan.currency,
+    }));
+  }, [lifetimePlan]);
+
+  const canonicalLifetime = lifetimeVariants.find((variant) => variant.isCanonical);
 
   const handlePayment = async (provider, planId) => {
     if (hasLifetime) {
@@ -143,11 +164,49 @@ const PricingPage = () => {
                 You are a step away from finding your future spouse.
               </p>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-8">
-              {lifetimePlan && (
-                <div className="relative w-[400px] bg-gradient-to-br from-[#F3EBFF] to-[#FFF8E8] border-2 border-[#BA9FFE] rounded-2xl p-8 shadow-lg">
+
+            {/* Annual, monthly and one-time lifetime are separate sections */}
+            <div className="flex flex-wrap items-center justify-center gap-3 pb-12">
+              {[
+                { key: 'annual', label: '📅 Annual' },
+                { key: 'monthly', label: '📆 Monthly' },
+                { key: 'lifetime', label: '♾️ Lifetime' },
+              ].map(({ key, label }) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => navigate(`/pricing?interval=${key}`)}
+                  className={`px-6 py-2.5 rounded-full font-bold text-sm transition-all duration-300 border-2 ${
+                    interval === key
+                      ? 'bg-[#2D133A] text-white border-[#2D133A] shadow-lg'
+                      : 'bg-white text-[#2D133A] border-[#E5E0F0] hover:border-[#BA9FFE]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {interval === 'lifetime' ? (
+              <div>
+                <div className="text-center mb-8">
+                  <h2 className="text-2xl font-extrabold text-[#2D133A]">
+                    One-time payment
+                  </h2>
+                  <p className="text-sm text-[#667085] mt-1">
+                    Pay once and enjoy lifetime access — no renewals, no expiry.
+                    Choose your currency.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-8">
+                  {lifetimeVariants.length > 0 ? (
+                    lifetimeVariants.map((variant) => (
+                <div
+                  key={variant.key}
+                  className="relative w-[400px] bg-gradient-to-br from-[#F3EBFF] to-[#FFF8E8] border-2 border-[#BA9FFE] rounded-2xl p-8 shadow-lg"
+                >
                   <span className="absolute top-4 right-4 inline-flex items-center gap-1 bg-[#7E3FF2] text-white text-[10px] font-black tracking-wide px-2.5 py-1 rounded-full">
-                    ⚡ LAUNCH BONUS · {lifetimePlan.discountPercent || 50}% OFF
+                    ⚡ LAUNCH BONUS · {variant.discountPercent}% OFF
                   </span>
 
                   <div className="flex flex-col gap-1 pt-4">
@@ -155,31 +214,16 @@ const PricingPage = () => {
 
                     <div className="mt-4">
                       <p className="text-base font-semibold text-[#98A2B3] line-through">
-                        {lifetimePrices
-                          ? priceEntries(lifetimePrices, 'originalAmount')
-                              .map(({ currency, amount }) => formatMoney(currency, amount))
-                              .join(' · ')
-                          : formatMoney(
-                              lifetimePlan.currency,
-                              lifetimePlan.originalAmount || 50000
-                            )}
+                        {formatMoney(variant.currency, variant.originalAmount || 50000)}
                       </p>
                       <div className="flex items-center gap-3 flex-wrap">
                         <p className="text-4xl font-extrabold text-[#2D133A]">
-                          {formatMoney(lifetimePlan.currency, lifetimePlan.amount)}
+                          {formatMoney(variant.currency, variant.amount)}
                         </p>
                         <span className="bg-[#DCFCE7] text-[#15803D] text-xs font-bold px-2 py-1 rounded-full">
-                          SAVE {lifetimePlan.discountPercent || 50}%
+                          SAVE {variant.discountPercent}%
                         </span>
                       </div>
-                      {lifetimePrices && (
-                        <p className="text-sm font-semibold text-[#667085] mt-1">
-                          {priceEntries(lifetimePrices, 'amount')
-                            .filter(({ currency }) => currency !== lifetimePlan.currency)
-                            .map(({ currency, amount }) => formatMoney(currency, amount))
-                            .join(' · ')}
-                        </p>
-                      )}
                       <p className="text-xs text-[#667085] mt-1">
                         Single payment, no renewal, and no expiry
                       </p>
@@ -187,7 +231,7 @@ const PricingPage = () => {
                   </div>
 
                   <div className="flex flex-col pt-8 pb-6 gap-4">
-                    {(lifetimePlan.planDescription || '')
+                    {(variant.planDescription || '')
                       .trim()
                       .split('\n')
                       .filter(Boolean)
@@ -203,21 +247,42 @@ const PricingPage = () => {
 
                   <button
                     disabled={hasLifetime || loading}
-                    onClick={() => handlePayment('paystack', lifetimePlan._id)}
+                    onClick={() => handlePayment('paystack', variant.planId)}
                     className="w-full text-white font-semibold bg-[#7E3FF2] hover:bg-[#5b20c7] disabled:opacity-60 h-12 rounded-lg transition-all duration-300"
                   >
                     {hasLifetime ? '✓ Lifetime Active' : 'Get Lifetime Access'}
                   </button>
                   <p className="text-center text-xs text-[#667085] mt-3">
-                    This launch offer gives you {lifetimePlan.discountPercent || 50}% off the original price of{' '}
-                    {currencySymbol(lifetimePlan.currency)}
-                    {lifetimePlan.originalAmount
-                      ? Number(lifetimePlan.originalAmount).toLocaleString()
-                      : '50,000'}.
+                    This launch offer gives you {variant.discountPercent}% off the original price of{' '}
+                    {formatMoney(variant.currency, variant.originalAmount || 50000)}.
+                    {!variant.isCanonical && canonicalLifetime
+                      ? ` Checkout is processed in ${formatMoney(
+                          canonicalLifetime.currency,
+                          canonicalLifetime.amount
+                        )}.`
+                      : ''}
                   </p>
                 </div>
-              )}
-
+                    ))
+                  ) : (
+                    <p className="text-[#667085] text-center py-8">
+                      The lifetime plan is unavailable right now. Please check
+                      back soon.
+                    </p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div className="text-center mb-8">
+                  <h2 className="text-2xl font-extrabold text-[#2D133A]">
+                    {interval === 'annual' ? 'Annual plans' : 'Monthly plans'}
+                  </h2>
+                  <p className="text-sm text-[#667085] mt-1">
+                    Choose the currency that works for you.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-8">
               {plans
                 ?.filter((plan) => {
                   return plan.interval === interval;
@@ -275,7 +340,9 @@ const PricingPage = () => {
                     </button>
                   </div>
                 ))}
-            </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </main>

@@ -119,6 +119,23 @@ export const changePassword = async (payload, token) => {
   }
 };
 
+export const updateAccountGender = async (gender, token) => {
+  try {
+    const response = await apiService.put(
+      "/account/gender",
+      { gender },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const logoutFunc = async (accessToken) => {
   try {
     const response = await apiService.delete("/auth/logout", {

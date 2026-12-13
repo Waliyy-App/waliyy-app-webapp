@@ -20,11 +20,18 @@ const asNumber = (value) => {
   return Number.isFinite(number) ? number : undefined;
 };
 
+const asBoolean = (value) => {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") return value !== 0;
+  if (typeof value === "string") return ["true", "1", "yes", "read"].includes(value.trim().toLowerCase());
+  return Boolean(value);
+};
+
 export const normalizeCategory = (raw) => {
-  const value = String(raw ?? "").toLowerCase();
-  if (["like", "likes", "profile_like", "profile-like", "interest"].includes(value)) return "like";
-  if (["match", "matches", "mutual_match", "new_match"].includes(value)) return "match";
-  if (["admin", "announcement", "broadcast", "system", "notice"].includes(value)) return "admin";
+  const value = String(raw ?? "").trim().toLowerCase();
+  if (["like", "likes", "profile_like", "profile-like", "interest", "profile_interest"].includes(value)) return "like";
+  if (["match", "matches", "mutual_match", "mutual-match", "new_match"].includes(value)) return "match";
+  if (["admin", "announcement", "announcements", "broadcast", "system", "notice"].includes(value)) return "admin";
   return "account"; // ACCOUNT + PROFILE_REMINDER
 };
 
@@ -58,18 +65,42 @@ export const CATEGORY_META = {
 export const normalizeNotification = (raw = {}) => {
   const data = pick(raw, ["data", "meta", "payload", "metadata"]) || {};
   const rawRead = pick(raw, ["isRead", "read", "seen", "is_read"]);
+  const actor = pick(raw, ["actor", "from", "sender", "initiator", "user"]) || {};
+  const rawStatus = String(pick(raw, ["status"]) ?? "").toLowerCase();
+  const deliveryStatus = pick(raw, [
+    "deliveryStatus",
+    "delivery_status",
+    "deliveryState",
+    "delivery_state",
+  ]);
+  const knownDeliveryStatuses = ["sent", "delivered", "failed", "scheduled", "pending"];
 
   return {
     id: asId(pick(raw, ["id", "_id", "notificationId"])),
     title: String(pick(raw, ["title", "heading", "subject"]) ?? "Notification"),
-    message: String(pick(raw, ["message", "body", "description", "text"]) ?? ""),
+    message: String(pick(raw, ["message", "body", "description", "text", "content"]) ?? ""),
     category: normalizeCategory(pick(raw, ["category", "type", "notificationType"])),
-    isRead: rawRead === undefined ? Boolean(pick(raw, ["readAt", "read_at"])) : Boolean(rawRead),
-    createdAt: pick(raw, ["createdAt", "created_at", "timestamp", "sentAt"]) || new Date().toISOString(),
+    isRead: rawRead === undefined
+      ? rawStatus === "read" || Boolean(pick(raw, ["readAt", "read_at"]))
+      : asBoolean(rawRead),
+    createdAt: pick(raw, ["createdAt", "created_at", "timestamp", "sentAt", "date"]) || new Date().toISOString(),
     readAt: pick(raw, ["readAt", "read_at"]) || null,
-    deliveryStatus: pick(raw, ["deliveryStatus"]) || null,
+    deliveryStatus: deliveryStatus || (knownDeliveryStatuses.includes(rawStatus) ? rawStatus : null),
+    actor: {
+      id: asId(pick(actor, ["id", "_id", "childId"])),
+      displayId: pick(actor, ["displayId", "displayID", "name", "firstName"]) || null,
+    },
     data: typeof data === "object" ? data : {},
   };
+};
+
+export const getNotificationStatus = (notification) => {
+  const status = String(notification?.deliveryStatus || "").toLowerCase();
+  if (status === "pending" || status === "scheduled") return "Scheduled";
+  if (status === "delivered") return "Delivered";
+  if (status === "failed") return "Failed";
+  if (status === "sent") return "Sent";
+  return notification?.isRead ? "Read" : "Unread";
 };
 
 export const normalizeListResponse = (response) => {
@@ -128,11 +159,18 @@ export const getNotificationPath = (notification) => {
   const data = notification?.data || {};
   const route = String(data.route || "").toLowerCase();
   const action = String(data.action || "").toLowerCase();
+  const status = String(data.status || "").toLowerCase();
   const profileId =
     pick(data, ["profileId", "profile_id", "childId", "child_id", "profile", "userId"]) ||
     null;
 
   if (route === "profilesetup" || action === "completeprofile") return "/get-started";
+
+  // A withdrawn, cancelled or declined like/match must never reopen the other
+  // person's profile. Send the user to the relevant list instead.
+  if (["withdrawn", "cancelled", "canceled", "declined"].includes(status)) {
+    return route === "match" || notification?.category === "match" ? "/match" : "/likes";
+  }
 
   // Likes and matches always open their list pages. The list is resilient to a
   // profile that was deleted after the notification was created, whereas
@@ -145,9 +183,12 @@ export const getNotificationPath = (notification) => {
     return `/profile/${profileId}`;
   }
 
-  // Admin and account messages are read in the notification list. Focus the
-  // exact row so tapping the bell opens the message that was tapped.
-  if (notification?.category === "admin" || notification?.category === "account") {
+  if (notification?.category === "admin" && notification?.id) {
+    return `/notifications/${encodeURIComponent(notification.id)}`;
+  }
+
+  // Account updates stay in the history list, focused on the selected item.
+  if (notification?.category === "account") {
     return notification?.id
       ? `/notifications?focus=${encodeURIComponent(notification.id)}`
       : "/notifications";

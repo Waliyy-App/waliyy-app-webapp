@@ -33,6 +33,15 @@ const EMPTY_FORM = {
   sendEmail: false,
 };
 
+const FORMAL_TEMPLATE = {
+  title: "Important update from WaliyyApp",
+  body:
+    "Dear member,\n\n" +
+    "We would like to inform you about an important update concerning your WaliyyApp account and experience.\n\n" +
+    "Please review the details carefully and reach out to our support team if you have any questions.\n\n" +
+    "Thank you for being part of the WaliyyApp community.",
+};
+
 const EMPTY_CRITERIA = {
   role: "USER",
   hasProfile: "",
@@ -359,7 +368,23 @@ const AdminNotifications = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Form */}
           <div className="lg:col-span-2 bg-white rounded-2xl border border-purple-50 shadow-sm p-6">
-            <h2 className="text-lg font-extrabold text-[#2D133A] mb-5">New notification</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <h2 className="text-lg font-extrabold text-[#2D133A]">New notification</h2>
+              <button
+                type="button"
+                onClick={() =>
+                  setForm((prev) => ({
+                    ...prev,
+                    title: FORMAL_TEMPLATE.title,
+                    body: FORMAL_TEMPLATE.body,
+                    category: "ADMIN",
+                  }))
+                }
+                className="text-xs font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-100 rounded-lg px-3 py-2 transition"
+              >
+                Use formal template
+              </button>
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <label className="block md:col-span-2">
@@ -369,7 +394,7 @@ const AdminNotifications = () => {
                   value={form.title}
                   onChange={(e) => updateForm("title", e.target.value)}
                   maxLength={120}
-                  placeholder="e.g. New feature is live"
+                  placeholder="e.g. Important update from WaliyyApp"
                   className="mt-2 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
                 />
                 <span className="text-xs text-gray-400">{form.title.length}/120</span>
@@ -382,10 +407,18 @@ const AdminNotifications = () => {
                   onChange={(e) => updateForm("body", e.target.value)}
                   rows={4}
                   maxLength={2000}
-                  placeholder="Write the message your members will see…"
+                  placeholder="Write a clear, formal message for your members…"
                   className="mt-2 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100 resize-y"
                 />
-                <span className="text-xs text-gray-400">{form.body.length}/2000</span>
+                <div className="flex items-start justify-between gap-3">
+                  <span className="text-xs text-gray-400">
+                    Use a courteous, formal tone. Admin messages are signed off as
+                    “The WaliyyApp Team”.
+                  </span>
+                  <span className="text-xs text-gray-400 flex-shrink-0">
+                    {form.body.length}/2000
+                  </span>
+                </div>
               </label>
 
               <label className="block">
@@ -656,6 +689,13 @@ const AdminNotifications = () => {
                 <p className="text-sm text-gray-600 mt-1 whitespace-pre-wrap">
                   {form.body || "Your message will appear here exactly as members will see it."}
                 </p>
+                {form.category === "ADMIN" &&
+                  form.body.trim() &&
+                  !/the\s+waliyyapp\s+team/i.test(form.body) && (
+                    <p className="text-sm text-gray-600 mt-2 whitespace-pre-wrap">
+                      Best regards,{"\n"}The WaliyyApp Team
+                    </p>
+                  )}
                 <p className="text-[11px] text-gray-400 mt-3">Just now · in-app</p>
               </div>
 

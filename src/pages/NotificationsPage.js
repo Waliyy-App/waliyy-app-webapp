@@ -8,6 +8,7 @@ import { useNotifications } from "../context/NotificationContext";
 import {
   CATEGORY_META,
   formatNotificationTime,
+  getNotificationStatus,
   getNotificationPath,
 } from "../utils/notifications";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
@@ -220,13 +221,21 @@ const NotificationsPage = () => {
                           >
                             {meta.label}
                           </span>
+                          {item.category === "admin" && (
+                            <span className="text-xs text-gray-500">
+                              From {item.actor?.displayId || "WaliyyApp Official"}
+                            </span>
+                          )}
                           <span className="text-xs text-gray-400">
                             {formatNotificationTime(item.createdAt)}
+                          </span>
+                          <span className="text-xs font-semibold text-gray-500">
+                            {getNotificationStatus(item)}
                           </span>
                         </div>
                       </div>
 
-                      <div className="flex flex-col items-center justify-center gap-2 opacity-70 group-hover:opacity-100 flex-shrink-0">
+                      <div className="flex flex-col items-center justify-center gap-2 flex-shrink-0">
                         {!item.isRead && (
                           <button
                             type="button"
@@ -249,9 +258,9 @@ const NotificationsPage = () => {
                             event.stopPropagation();
                             removeNotification(item.id);
                           }}
-                          className="p-2 rounded-lg bg-red-50 text-red-500 hover:bg-red-100"
+                          className="p-2.5 rounded-lg bg-red-100 text-red-600 border border-red-200 hover:bg-red-200 hover:text-red-700 transition"
                         >
-                          <DeleteOutlineIcon sx={{ fontSize: 18 }} />
+                          <DeleteOutlineIcon sx={{ fontSize: 20 }} />
                         </button>
                         <ArrowForwardIcon sx={{ fontSize: 16 }} className="text-gray-300" />
                       </div>
