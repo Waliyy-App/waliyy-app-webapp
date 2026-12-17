@@ -14,7 +14,7 @@ import {
   CATEGORY_META,
   formatNotificationTime,
   getNotificationStatus,
-  getNotificationPath,
+  navigateToNotification,
 } from "../../utils/notifications";
 
 const ICONS = {
@@ -63,7 +63,7 @@ const NotificationBell = () => {
   const handleItemClick = (item) => {
     markAsRead(item.id);
     setOpen(false);
-    navigate(getNotificationPath(item));
+    navigateToNotification(navigate, item);
   };
 
   const recent = notifications.slice(0, PANEL_LIMIT);

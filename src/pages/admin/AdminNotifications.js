@@ -160,7 +160,7 @@ const AdminNotifications = () => {
       try {
         setSearchingRecipients(true);
         setRecipientError(null);
-        const res = await getNotificationRecipients(token, recipientSearch, 50);
+        const res = await getNotificationRecipients(token, recipientSearch, 100);
         const data = unwrap(res, {});
         if (active) setRecipients(data.users ?? []);
       } catch (err) {

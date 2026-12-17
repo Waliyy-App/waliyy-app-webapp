@@ -154,6 +154,39 @@ export const formatNotificationTime = (value) => {
   });
 };
 
+/**
+ * Work out where a notification should take the user when tapped.
+ * Mirrors the mobile notification pattern: open the notification detail first
+ * so the message is always readable, then offer context-aware actions.
+ */
+export const getNotificationTarget = (notification) => {
+  const data = notification?.data || {};
+  const category = notification?.category;
+  const route = String(data.route || "").toLowerCase();
+  const action = String(data.action || "").toLowerCase();
+  const profileId =
+    pick(data, ["profileId", "profile_id", "childId", "child_id", "profile", "userId"]) ||
+    notification?.actor?.id ||
+    null;
+
+  if (route === "profilesetup" || action === "completeprofile" || data.type === "profile_completion") {
+    return { type: "profileSetup" };
+  }
+  if (route === "likes" || category === "like") {
+    return { type: "tab", tab: "likes", profileId };
+  }
+  if (route === "match" || category === "match") {
+    return { type: "tab", tab: "match", profileId };
+  }
+  if (route === "profile" || action === "viewprofile") {
+    return profileId ? { type: "profile", profileId } : { type: "tab", tab: "likes" };
+  }
+  if (profileId) {
+    return { type: "profile", profileId };
+  }
+  return { type: "detail" };
+};
+
 /** Map a notification to an existing web route. */
 export const getNotificationPath = (notification) => {
   const data = notification?.data || {};
@@ -180,7 +213,7 @@ export const getNotificationPath = (notification) => {
 
   // Only explicit profile links should open a profile directly.
   if ((route === "profile" || action === "viewprofile") && profileId) {
-    return `/profile/${profileId}`;
+    return `/recommended/${profileId}`;
   }
 
   if (notification?.category === "admin" && notification?.id) {
@@ -194,6 +227,32 @@ export const getNotificationPath = (notification) => {
       : "/notifications";
   }
 
-  if (profileId) return `/profile/${profileId}`;
+  if (profileId) return `/recommended/${profileId}`;
   return "/notifications";
+};
+
+/**
+ * Shared navigation helper used by the bell panel and notifications page.
+ * Matches mobile: always open the notification detail page first so the message
+ * is readable and context-aware actions are available. Profile-setup is the
+ * only direct route.
+ */
+export const navigateToNotification = (navigate, notification) => {
+  if (!navigate || !notification) return;
+  const target = getNotificationTarget(notification);
+
+  if (target.type === "profileSetup") {
+    navigate("/get-started");
+    return;
+  }
+
+  if (notification.id) {
+    navigate(`/notifications/${encodeURIComponent(notification.id)}`, {
+      state: { notification },
+    });
+    return;
+  }
+
+  // Fallback for malformed items without an id.
+  navigate(getNotificationPath(notification));
 };

@@ -9,7 +9,7 @@ import {
   CATEGORY_META,
   formatNotificationTime,
   getNotificationStatus,
-  getNotificationPath,
+  navigateToNotification,
 } from "../utils/notifications";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import CampaignIcon from "@mui/icons-material/Campaign";
@@ -29,10 +29,10 @@ const ICONS = {
 
 const FILTERS = [
   { key: "all", label: "All", Icon: NotificationsNoneIcon },
-  { key: "admin", label: "Admin", Icon: CampaignIcon },
+  { key: "admin", label: "Admin Messages", Icon: CampaignIcon },
   { key: "like", label: "Likes", Icon: FavoriteIcon },
   { key: "match", label: "Matches", Icon: PeopleIcon },
-  { key: "account", label: "Account", Icon: InfoIcon },
+  { key: "account", label: "Account Updates", Icon: InfoIcon },
 ];
 
 const NotificationsPage = () => {
@@ -60,7 +60,7 @@ const NotificationsPage = () => {
 
   const handleOpen = (item) => {
     markAsRead(item.id);
-    navigate(getNotificationPath(item));
+    navigateToNotification(navigate, item);
   };
 
   useEffect(() => {
@@ -123,13 +123,13 @@ const NotificationsPage = () => {
                 type="button"
                 onClick={() => setCategory(key)}
                 aria-pressed={category === key}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition ${
+                className={`inline-flex h-[34px] w-[140px] shrink-0 items-center justify-center gap-1 rounded-full px-2 text-[10px] font-bold leading-none whitespace-nowrap transition sm:h-[38px] sm:w-[152px] sm:gap-1.5 sm:px-3 sm:text-xs lg:h-[42px] lg:w-[168px] lg:gap-2 lg:px-4 lg:text-sm ${
                   category === key
                     ? "bg-[#a37eff] text-white shadow"
                     : "bg-white text-[#2D133A] border border-purple-100 hover:bg-purple-50"
                 }`}
               >
-                <Icon sx={{ fontSize: 16 }} /> {label}
+                <Icon sx={{ fontSize: { xs: 14, sm: 16, lg: 18 } }} /> {label}
               </button>
             ))}
           </div>

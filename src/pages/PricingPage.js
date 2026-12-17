@@ -19,6 +19,20 @@ const CURRENCY_ORDER = ['NGN', 'GBP', 'USD'];
 const formatMoney = (currency, amount) =>
   `${currencySymbol(currency)}${Number(amount).toLocaleString()}`;
 
+// Prefer the API's currency-specific original price. For older records that
+// only carry the discounted amount, rebuild it from the launch discount.
+const resolveOriginalAmount = (amount, originalAmount, discountPercent) => {
+  if (originalAmount !== null && originalAmount !== undefined) {
+    return Number(originalAmount);
+  }
+  const discount = Number(discountPercent) || 0;
+  const safeAmount = Number(amount) || 0;
+  if (discount > 0 && discount < 100) {
+    return safeAmount / (1 - discount / 100);
+  }
+  return safeAmount;
+};
+
 const PAYMENT_HOSTS = ['paystack.com', 'paypal.com', 'flutterwave.com'];
 
 // Never navigate the top-level window to an unvalidated server-provided URL.
@@ -45,7 +59,7 @@ const PricingPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const queryParams = new URLSearchParams(location.search);
-  const interval = queryParams.get('interval') || 'annual'; // default to annual if not specified
+  const interval = queryParams.get('interval') || 'monthly'; // default to monthly if not specified
 
   const toggleMenu = () => {
     setIsOpen(!isOpen);
@@ -104,17 +118,18 @@ const PricingPage = () => {
       planId: lifetimePlan._id,
       currency,
       amount: prices?.[currency]?.amount ?? lifetimePlan.amount,
-      originalAmount:
-        prices?.[currency]?.originalAmount ?? lifetimePlan.originalAmount,
+      originalAmount: resolveOriginalAmount(
+        prices?.[currency]?.amount ?? lifetimePlan.amount,
+        prices?.[currency]?.originalAmount,
+        lifetimePlan.discountPercent
+      ),
       discountPercent: lifetimePlan.discountPercent || 50,
       planDescription: lifetimePlan.planDescription,
       isCanonical: currency === lifetimePlan.currency,
     }));
   }, [lifetimePlan]);
 
-  const canonicalLifetime = lifetimeVariants.find((variant) => variant.isCanonical);
-
-  const handlePayment = async (provider, planId) => {
+  const handlePayment = async (provider, planId, currency) => {
     if (hasLifetime) {
       toast.info('You already have lifetime access — no need to subscribe again.');
       return;
@@ -124,6 +139,7 @@ const PricingPage = () => {
       const res = await makePayment(
         {
           provider: provider,
+          currency: currency,
         },
         token,
         planId
@@ -165,11 +181,11 @@ const PricingPage = () => {
               </p>
             </div>
 
-            {/* Annual, monthly and one-time lifetime are separate sections */}
+            {/* Monthly, annual and one-time lifetime are separate sections */}
             <div className="flex flex-wrap items-center justify-center gap-3 pb-12">
               {[
-                { key: 'annual', label: '📅 Annual' },
                 { key: 'monthly', label: '📆 Monthly' },
+                { key: 'annual', label: '📅 Annual' },
                 { key: 'lifetime', label: '♾️ Lifetime' },
               ].map(({ key, label }) => (
                 <button
@@ -247,20 +263,16 @@ const PricingPage = () => {
 
                   <button
                     disabled={hasLifetime || loading}
-                    onClick={() => handlePayment('paystack', variant.planId)}
+                    onClick={() =>
+                      handlePayment('paystack', variant.planId, variant.currency)
+                    }
                     className="w-full text-white font-semibold bg-[#7E3FF2] hover:bg-[#5b20c7] disabled:opacity-60 h-12 rounded-lg transition-all duration-300"
                   >
                     {hasLifetime ? '✓ Lifetime Active' : 'Get Lifetime Access'}
                   </button>
                   <p className="text-center text-xs text-[#667085] mt-3">
                     This launch offer gives you {variant.discountPercent}% off the original price of{' '}
-                    {formatMoney(variant.currency, variant.originalAmount || 50000)}.
-                    {!variant.isCanonical && canonicalLifetime
-                      ? ` Checkout is processed in ${formatMoney(
-                          canonicalLifetime.currency,
-                          canonicalLifetime.amount
-                        )}.`
-                      : ''}
+                    {formatMoney(variant.currency, variant.originalAmount)}.
                   </p>
                 </div>
                     ))
@@ -332,7 +344,8 @@ const PricingPage = () => {
                       onClick={() =>
                         handlePayment(
                           'paystack',
-                          plan?._id
+                          plan?._id,
+                          plan?.currency
                         )
                       }
                     >
