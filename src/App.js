@@ -51,7 +51,9 @@ import AdminSubscribers from './pages/admin/AdminSubscribers';
 import AdminPromoSubscribers from './pages/admin/AdminPromoSubscribers';
 import AdminNotifications from './pages/admin/AdminNotifications';
 import NotificationsPage from './pages/NotificationsPage';
+import NotificationDetailPage from './pages/NotificationDetailPage';
 import { logDailyVisit } from './services/adminService';
+import AccountGenderRepair from './components/AccountGenderRepair';
 const MAINTENANCE_MODE = false;
 
 export const AppLayout = ({ children }) => {
@@ -111,6 +113,7 @@ function App() {
           theme="colored"
         />
         <AppLayout>
+          <AccountGenderRepair />
           <Routes>
             <Route exact path="/" element={<LandingPage />} />
             <Route exact path="/about" element={<AboutLandingPage />} />
@@ -156,6 +159,7 @@ function App() {
                 element={activePlan ? <MatchPage /> : <SelectPlanType />}
               />
               <Route exact path="/settings" element={<SettingsPage />} />
+              <Route exact path="/notifications/:id" element={<NotificationDetailPage />} />
               <Route exact path="/notifications" element={<NotificationsPage />} />
               <Route exact path="/pricing" element={<PricingPage />} />
               <Route exact path="/select-plan" element={<SelectPlanType />} />

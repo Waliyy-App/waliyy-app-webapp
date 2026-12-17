@@ -7,6 +7,8 @@ import ProfileCard from "./ProfileCard.js";
 import Loader from "./Loader.js";
 import Navigation from "./sidebar/Navigation.js";
 import { FaFrown, FaArrowUp, FaSearch, FaTimes } from "react-icons/fa";
+import useSelectedGender from "../hooks/useSelectedGender.js";
+import { canViewGender } from "../utils/gender.js";
 
 const ITEMS_PER_PAGE = 40;
 const MAX_VISIBLE_PAGES = 3;
@@ -69,18 +71,21 @@ const ProfileDirectoryView = ({
   );
   const [totalPages, setTotalPages] = useState(1);
   const [hasRenderedOnce, setHasRenderedOnce] = useState(false);
+  const { gender: viewerGender, loading: genderLoading } = useSelectedGender();
 
   const restoredRef = useRef(false);
   const activeSearchIdRef = useRef(0);
 
   const loadProfiles = useCallback(async () => {
+    if (!viewerGender) return;
     setLoading(true);
     setErrorMsg("");
     try {
-      const { items, total } = await fetchPage(1, 1000, "");
-      const uniqueItems = deduplicateById(items);
-      const effectiveTotal = Math.max(total || 0, uniqueItems.length);
-      setTotalCount(effectiveTotal);
+      const { items } = await fetchPage(1, 1000, "");
+      const uniqueItems = deduplicateById(items).filter((item) =>
+        canViewGender(viewerGender, item?.gender)
+      );
+      setTotalCount(uniqueItems.length);
 
       const savedOrder = sessionStorage.getItem(orderStorageKey);
       let ordered;
@@ -117,12 +122,11 @@ const ProfileDirectoryView = ({
       setLoading(false);
       setHasRenderedOnce(true);
     }
-  }, [fetchPage, orderStorageKey, pageStorageKey, nounPlural]);
+  }, [fetchPage, orderStorageKey, pageStorageKey, nounPlural, viewerGender]);
 
   useEffect(() => {
     loadProfiles();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [loadProfiles]);
 
   // Browse pagination when search is empty
   useEffect(() => {
@@ -142,17 +146,24 @@ const ProfileDirectoryView = ({
       setSearchTotalCount(0);
       return;
     }
+    if (!viewerGender) {
+      setFilteredProfiles([]);
+      setSearchTotalCount(0);
+      return;
+    }
 
     const requestId = ++activeSearchIdRef.current;
     const timer = setTimeout(async () => {
       setSearching(true);
       setErrorMsg("");
       try {
-        const { items, total } = await fetchPage(searchPage, ITEMS_PER_PAGE, q);
+        const { items } = await fetchPage(1, 1000, q);
         if (requestId !== activeSearchIdRef.current) return;
-        const unique = deduplicateById(items);
+        const unique = deduplicateById(items).filter((item) =>
+          canViewGender(viewerGender, item?.gender)
+        );
         setFilteredProfiles(unique);
-        setSearchTotalCount(total || unique.length);
+        setSearchTotalCount(unique.length);
       } catch (error) {
         if (requestId !== activeSearchIdRef.current) return;
         // Fallback to local multi-field search if network search fails
@@ -167,7 +178,7 @@ const ProfileDirectoryView = ({
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [searchTerm, searchPage, fetchPage, allProfiles]);
+  }, [searchTerm, fetchPage, allProfiles, viewerGender]);
 
   useEffect(() => {
     const savedPos = parseInt(sessionStorage?.getItem("scrollPos"), 10);
@@ -184,6 +195,9 @@ const ProfileDirectoryView = ({
   const activeTotalPages = isSearching
     ? Math.max(1, Math.ceil(searchTotalCount / ITEMS_PER_PAGE))
     : totalPages;
+  const displayedProfiles = isSearching
+    ? filteredProfiles.slice((searchPage - 1) * ITEMS_PER_PAGE, searchPage * ITEMS_PER_PAGE)
+    : profiles;
 
   const handlePageChange = (newPage) => {
     if (newPage < 1 || newPage > activeTotalPages || newPage === activePage) return;
@@ -231,7 +245,7 @@ const ProfileDirectoryView = ({
         <Navigation />
         {renderBanner ? renderBanner({ loading }) : null}
 
-        {loading && profiles.length === 0 ? (
+        {genderLoading || (loading && profiles.length === 0) ? (
           <Loader />
         ) : (
           <div className="px-4 sm:px-8 pt-6 sm:pt-10 pb-24 lg:pb-14 flex flex-col gap-y-6 sm:gap-y-8">
@@ -310,8 +324,8 @@ const ProfileDirectoryView = ({
                   <div className="col-span-full py-8">
                     <Loader />
                   </div>
-                ) : filteredProfiles.length > 0 ? (
-                  filteredProfiles.map((item) => (
+                ) : displayedProfiles.length > 0 ? (
+                  displayedProfiles.map((item) => (
                     <ProfileCard
                       state={cardState}
                       key={item.id}

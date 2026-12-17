@@ -1,5 +1,5 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useRef } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import SidebarComponent from "../components/sidebar/Sidebar";
 import Navigation from "../components/sidebar/Navigation";
 import MobileNav from "../components/sidebar/MobileBottomNav";
@@ -8,7 +8,8 @@ import { useNotifications } from "../context/NotificationContext";
 import {
   CATEGORY_META,
   formatNotificationTime,
-  getNotificationPath,
+  getNotificationStatus,
+  navigateToNotification,
 } from "../utils/notifications";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import CampaignIcon from "@mui/icons-material/Campaign";
@@ -28,15 +29,18 @@ const ICONS = {
 
 const FILTERS = [
   { key: "all", label: "All", Icon: NotificationsNoneIcon },
-  { key: "admin", label: "Admin", Icon: CampaignIcon },
+  { key: "admin", label: "Admin Messages", Icon: CampaignIcon },
   { key: "like", label: "Likes", Icon: FavoriteIcon },
   { key: "match", label: "Matches", Icon: PeopleIcon },
-  { key: "account", label: "Account", Icon: InfoIcon },
+  { key: "account", label: "Account Updates", Icon: InfoIcon },
 ];
 
 const NotificationsPage = () => {
   const [isOpen, setIsOpen] = usePersistedState("isOpen", false);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const focusId = searchParams.get("focus");
+  const focusRef = useRef(null);
   const {
     category,
     setCategory,
@@ -56,8 +60,13 @@ const NotificationsPage = () => {
 
   const handleOpen = (item) => {
     markAsRead(item.id);
-    navigate(getNotificationPath(item));
+    navigateToNotification(navigate, item);
   };
+
+  useEffect(() => {
+    if (!focusId || !focusRef.current) return;
+    focusRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [focusId, notifications]);
 
   return (
     <div className="flex flex-col lg:flex-row">
@@ -114,13 +123,13 @@ const NotificationsPage = () => {
                 type="button"
                 onClick={() => setCategory(key)}
                 aria-pressed={category === key}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition ${
+                className={`inline-flex h-[34px] w-[140px] shrink-0 items-center justify-center gap-1 rounded-full px-2 text-[10px] font-bold leading-none whitespace-nowrap transition sm:h-[38px] sm:w-[152px] sm:gap-1.5 sm:px-3 sm:text-xs lg:h-[42px] lg:w-[168px] lg:gap-2 lg:px-4 lg:text-sm ${
                   category === key
                     ? "bg-[#a37eff] text-white shadow"
                     : "bg-white text-[#2D133A] border border-purple-100 hover:bg-purple-50"
                 }`}
               >
-                <Icon sx={{ fontSize: 16 }} /> {label}
+                <Icon sx={{ fontSize: { xs: 14, sm: 16, lg: 18 } }} /> {label}
               </button>
             ))}
           </div>
@@ -170,6 +179,7 @@ const NotificationsPage = () => {
                   return (
                     <div
                       key={item.id}
+                      ref={item.id === focusId ? focusRef : undefined}
                       role="button"
                       tabIndex={0}
                       onClick={() => handleOpen(item)}
@@ -180,6 +190,8 @@ const NotificationsPage = () => {
                         }
                       }}
                       className={`group flex gap-3 px-4 sm:px-5 py-4 cursor-pointer transition ${
+                        item.id === focusId ? "ring-2 ring-inset ring-[#a37eff]" : ""
+                      } ${
                         !item.isRead ? "bg-[#FAF7FF] hover:bg-[#f2eaff]" : "hover:bg-purple-50/40"
                       }`}
                     >
@@ -209,13 +221,21 @@ const NotificationsPage = () => {
                           >
                             {meta.label}
                           </span>
+                          {item.category === "admin" && (
+                            <span className="text-xs text-gray-500">
+                              From {item.actor?.displayId || "WaliyyApp Official"}
+                            </span>
+                          )}
                           <span className="text-xs text-gray-400">
                             {formatNotificationTime(item.createdAt)}
+                          </span>
+                          <span className="text-xs font-semibold text-gray-500">
+                            {getNotificationStatus(item)}
                           </span>
                         </div>
                       </div>
 
-                      <div className="flex flex-col items-center justify-center gap-2 opacity-70 group-hover:opacity-100 flex-shrink-0">
+                      <div className="flex flex-col items-center justify-center gap-2 flex-shrink-0">
                         {!item.isRead && (
                           <button
                             type="button"
@@ -238,9 +258,9 @@ const NotificationsPage = () => {
                             event.stopPropagation();
                             removeNotification(item.id);
                           }}
-                          className="p-2 rounded-lg bg-red-50 text-red-500 hover:bg-red-100"
+                          className="p-2.5 rounded-lg bg-red-100 text-red-600 border border-red-200 hover:bg-red-200 hover:text-red-700 transition"
                         >
-                          <DeleteOutlineIcon sx={{ fontSize: 18 }} />
+                          <DeleteOutlineIcon sx={{ fontSize: 20 }} />
                         </button>
                         <ArrowForwardIcon sx={{ fontSize: 16 }} className="text-gray-300" />
                       </div>

@@ -3,20 +3,22 @@ import { ReactComponent as FemaleIcon } from "../../assets/illustrations/female-
 import { ReactComponent as MaleIcon } from "../../assets/illustrations/male-illus.svg";
 import { Link } from "react-router-dom";
 import { safeJsonParse } from "../../utils.js";
+import { normalizeGender } from "../../utils/gender.js";
 
 const SettingsHeader = ({ childId, child }) => {
 	const user = localStorage.getItem("user");
 	const userObject = safeJsonParse(user, {});
+	const gender = normalizeGender(child?.gender);
 
 	return (
 		<div className="flex flex-col sm:flex-row items-center sm:items-end justify-between py-8 gap-4">
 			<div className="flex flex-col sm:flex-row sm:justify-start items-center gap-4">
 				<div className="flex items-center justify-center h-[155px] w-[155px] rounded-full border border-[#0000000d] bg-white box-shadow-profile z-30 relative overflow-hidden">
-					{child.gender === "MALE" ? (
+					{gender === "MALE" ? (
 						<MaleIcon className="w-24 h-24 z-40" />
-					) : (
+					) : gender === "FEMALE" ? (
 						<FemaleIcon className="w-24 h-24 z-40" />
-					)}
+					) : null}
 				</div>
 
 				<div className="flex flex-col gap-1">

@@ -40,6 +40,14 @@ export const AuthContextProvider = ({ children }) => {
     setChildId(id);
   }
 
+  function setAccountGender(gender) {
+    setUser((currentUser) => {
+      const updatedUser = { ...currentUser, gender };
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+      return updatedUser;
+    });
+  }
+
   // The JWT does not carry a role, so the admin UI gate is confirmed against
   // an admin-only endpoint. Client-side user data is never trusted for this.
   async function verifyAdminAccess(tokenToCheck, userData) {
@@ -200,6 +208,7 @@ export const AuthContextProvider = ({ children }) => {
         setData,
         childId,
         handleChildId,
+        setAccountGender,
         authLoading,
         activePlan,
         setActivePlan,

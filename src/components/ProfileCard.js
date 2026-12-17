@@ -7,6 +7,7 @@ import { BsFillDiamondFill } from 'react-icons/bs';
 import { Link } from 'react-router-dom';
 import { useAuthContext } from '../context/AuthContext';
 import { FaLock } from 'react-icons/fa';
+import { normalizeGender } from '../utils/gender';
 
 const truncateText = (text, maxWords) => {
   if (!text) return { clear: '', blurred: '' };
@@ -33,6 +34,7 @@ const ProfileCard = ({
 }) => {
   const { activePlan } = useAuthContext();
   const isSubscribed = !!activePlan;
+  const normalizedGender = normalizeGender(gender);
   const [description, setDescription] = useState({ clear: '', blurred: '' });
 
   useEffect(() => {
@@ -49,11 +51,13 @@ const ProfileCard = ({
       <div className="flex flex-col gap-y-8 h-full">
         <div className={`transition-all duration-300 ${!isSubscribed ? 'blur-[8px] select-none' : ''}`}>
           <div className="w-[128px] h-[128px] rounded-full border-4 border-[#FE8D9F] flex items-center justify-center z-30 relative overflow-hidden mx-auto">
-            <img
-              src={gender === 'MALE' ? MaleIcon : FemaleIcon}
-              alt=""
-              className="w-full h-full object-cover"
-            />
+            {normalizedGender && (
+              <img
+                src={normalizedGender === 'MALE' ? MaleIcon : FemaleIcon}
+                alt=""
+                className="w-full h-full object-cover"
+              />
+            )}
           </div>
 
           <div className="text-[#2D133A] mt-8 min-w-0">

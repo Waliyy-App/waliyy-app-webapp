@@ -18,6 +18,8 @@ import {
 } from "../../services";
 import { useAuthContext } from "../../context/AuthContext";
 import { safeJsonParse } from "../../utils.js";
+import useSelectedGender from "../../hooks/useSelectedGender.js";
+import { canViewGender, normalizeGender } from "../../utils/gender.js";
 
 const ProfileHeader = ({
   firstName,
@@ -41,6 +43,9 @@ const ProfileHeader = ({
   const [matchDetails, setMatchDetails] = useState(null);
   const [isLiked, setIsLiked] = useState(false); // State to track if profile is liked
   const { token } = useAuthContext();
+  const { gender: viewerGender } = useSelectedGender();
+  const normalizedGender = normalizeGender(gender);
+  const canInteractWithProfile = canViewGender(viewerGender, gender);
   const childId = localStorage.getItem("childId");
   const { id } = useParams();
   const isChild = isOwnProfile !== undefined ? isOwnProfile : Boolean(childId === id);
@@ -85,6 +90,10 @@ const ProfileHeader = ({
   }, [token]);
 
   const handleLike = async () => {
+    if (!canInteractWithProfile) {
+      toast.error("You can only like profiles of the opposite gender.");
+      return;
+    }
     if (!activePlan) {
       toast.warning("No current plan. Upgrade to like suitors");
       navigate("/pricing");
@@ -105,6 +114,10 @@ const ProfileHeader = ({
   };
 
   const handleAcceptLike = async () => {
+    if (!canInteractWithProfile) {
+      toast.error("You can only interact with profiles of the opposite gender.");
+      return;
+    }
     if (!activePlan) {
       toast.warning("No current plan. Upgrade to like suitors");
       navigate("/pricing");
@@ -187,11 +200,13 @@ const ProfileHeader = ({
     <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between py-8 gap-10">
       <div className="flex flex-col sm:flex-row sm:justify-start items-center gap-4">
         <div className="flex items-center justify-center h-[155px] w-[155px] rounded-full border border-[#0000000d] bg-white box-shadow-profile z-30 relative overflow-hidden">
-          <img
-            src={gender?.toLowerCase() === "male" ? MaleIcon : FemaleIcon}
-            alt="user icon"
-            className="w-24 h-24 z-40"
-          />
+          {normalizedGender && (
+            <img
+              src={normalizedGender === "MALE" ? MaleIcon : FemaleIcon}
+              alt="user icon"
+              className="w-24 h-24 z-40"
+            />
+          )}
         </div>
 
         <div className="text-[#2D133A] text-center sm:text-left">
@@ -226,7 +241,7 @@ const ProfileHeader = ({
 
       {!isGeneral && !isChild && !isMatchPage && (
         <div className="flex items-center gap-3 self-center sm:self-end">
-          {isDashboard && !isLiked && (
+          {isDashboard && !isLiked && canInteractWithProfile && (
             <button
               onClick={handleLike}
               disabled={isDisabled}
@@ -235,7 +250,7 @@ const ProfileHeader = ({
               <ThumbUpIcon /> Interested
             </button>
           )}
-          {!isDashboard && showButton === "receiver" && (
+          {!isDashboard && showButton === "receiver" && canInteractWithProfile && (
             <>
               <button
                 onClick={handleAcceptLike}

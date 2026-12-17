@@ -4,7 +4,7 @@ import SidebarComponent from "../components/sidebar/Sidebar";
 import Navigation from "../components/sidebar/Navigation";
 import MobileNav from "../components/sidebar/MobileBottomNav";
 import { usePersistedState } from "../utils.js";
-import { FaCalendarAlt, FaCalendarCheck } from "react-icons/fa";
+import { FaCalendarAlt, FaCalendarCheck, FaInfinity } from "react-icons/fa";
 
 const SelectPlanType = () => {
     const [isOpen, setIsOpen] = usePersistedState("isOpen", false);
@@ -37,7 +37,7 @@ const SelectPlanType = () => {
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 px-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 px-4">
                         {/* Monthly Card */}
                         <div
                             onClick={() => handleSelect("monthly")}
@@ -80,6 +80,30 @@ const SelectPlanType = () => {
                                 </p>
                                 <div className="py-3 px-6 bg-[#2D133A] bg-opacity-10 text-[#2D133A] font-bold rounded-xl group-hover:bg-[#2D133A] group-hover:text-white transition-colors">
                                     View Annual Plans
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Lifetime Card */}
+                        <div
+                            onClick={() => handleSelect("lifetime")}
+                            className="group relative bg-gradient-to-br from-[#F3EBFF] to-[#FFF8E8] rounded-3xl p-8 shadow-xl cursor-pointer transform transition-all hover:scale-[1.03] hover:shadow-2xl border-2 border-[#BA9FFE]"
+                        >
+                            <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-[#7E3FF2] p-4 rounded-2xl shadow-lg text-white">
+                                <FaInfinity size={32} />
+                            </div>
+                            <div className="absolute top-4 right-4 bg-[#7E3FF2] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                                One-time
+                            </div>
+                            <div className="mt-8 text-center">
+                                <h2 className="text-3xl font-bold text-[#2D133A] mb-4">
+                                    Lifetime
+                                </h2>
+                                <p className="text-[#665e6b] mb-8">
+                                    Pay once and enjoy lifetime access — no renewals, no expiry.
+                                </p>
+                                <div className="py-3 px-6 bg-[#7E3FF2] text-white font-bold rounded-xl group-hover:bg-[#5b20c7] transition-colors">
+                                    View Lifetime Plans
                                 </div>
                             </div>
                         </div>

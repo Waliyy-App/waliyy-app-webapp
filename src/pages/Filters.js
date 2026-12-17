@@ -53,6 +53,12 @@ const asBool = (value) =>
 
 const asText = (value) => (value === undefined || value === null ? "" : value);
 
+const toOptionalNumber = (value) => {
+  if (value === undefined || value === null || String(value).trim() === "") return undefined;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : undefined;
+};
+
 const sectOptions = [
   { label: "Sunni", value: "SUNNI" },
   { label: "Shi'a", value: "SHIA" },
@@ -143,6 +149,12 @@ export const Filters = () => {
   async function handleSubmit(values) {
     const newValues = {
       ...values,
+      minAge: toOptionalNumber(values.minAge),
+      maxAge: toOptionalNumber(values.maxAge),
+      minHeight: toOptionalNumber(values.minHeight),
+      maxHeight: toOptionalNumber(values.maxHeight),
+      minWeight: toOptionalNumber(values.minWeight),
+      maxWeight: toOptionalNumber(values.maxWeight),
       genotypes: selectedValues(selectedGenotype),
       countryOfResidence: selectedValues(selectedCountries),
       employmentStatus: selectedValues(selectedEmployment),

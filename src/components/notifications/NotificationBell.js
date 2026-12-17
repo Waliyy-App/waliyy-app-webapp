@@ -13,7 +13,8 @@ import { useNotifications } from "../../context/NotificationContext";
 import {
   CATEGORY_META,
   formatNotificationTime,
-  getNotificationPath,
+  getNotificationStatus,
+  navigateToNotification,
 } from "../../utils/notifications";
 
 const ICONS = {
@@ -62,7 +63,7 @@ const NotificationBell = () => {
   const handleItemClick = (item) => {
     markAsRead(item.id);
     setOpen(false);
-    navigate(getNotificationPath(item));
+    navigateToNotification(navigate, item);
   };
 
   const recent = notifications.slice(0, PANEL_LIMIT);
@@ -145,7 +146,10 @@ const NotificationBell = () => {
                         {item.message}
                       </span>
                       <span className="block text-[11px] text-gray-400 mt-1">
-                        {formatNotificationTime(item.createdAt)}
+                        {item.category === "admin"
+                          ? `${item.actor?.displayId || "WaliyyApp Official"} · `
+                          : ""}
+                        {meta.label} · {getNotificationStatus(item)} · {formatNotificationTime(item.createdAt)}
                       </span>
                     </span>
                   </button>

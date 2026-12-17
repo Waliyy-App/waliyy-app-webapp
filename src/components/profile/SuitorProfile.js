@@ -15,6 +15,8 @@ import { useAuthContext } from "../../context/AuthContext";
 import Loader from "../Loader.js";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { FaLock } from "react-icons/fa";
+import useSelectedGender from "../../hooks/useSelectedGender.js";
+import { canViewGender } from "../../utils/gender.js";
 
 const ProfileDetails = () => {
   const [value, setValue] = useState(0);
@@ -29,6 +31,7 @@ const ProfileDetails = () => {
   const navigate = useNavigate();
 
   const { token } = useAuthContext();
+  const { gender: viewerGender, loading: genderLoading } = useSelectedGender();
 
   const toggleMenu = () => {
     setIsOpen(!isOpen);
@@ -119,8 +122,15 @@ const ProfileDetails = () => {
           isOpen ? "ml-0 lg:ml-[100px]" : "ml-0 lg:ml-[280px]"
         } w-full min-w-0 py-6 px-4 transition-all duration-300 sm:px-8`}
       >
-        {loading ? (
+        {loading || genderLoading ? (
           <Loader />
+        ) : !canViewGender(viewerGender, child?.gender) ? (
+          <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 text-center">
+            <p className="text-lg font-semibold text-[#2D133A]">This profile is unavailable.</p>
+            <button onClick={() => navigate("/dashboard")} className="text-[#665e6b] underline">
+              Return to recommendations
+            </button>
+          </div>
         ) : (
           <React.Fragment>
             <button

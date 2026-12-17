@@ -14,6 +14,8 @@ import { getChild } from '../../services';
 import { useAuthContext } from '../../context/AuthContext';
 import Loader from '../Loader.js';
 import Navigation from '../sidebar/Navigation.js';
+import useSelectedGender from '../../hooks/useSelectedGender.js';
+import { canViewGender } from '../../utils/gender.js';
 
 const ProfileDetails = () => {
   const [value, setValue] = useState(0);
@@ -22,7 +24,9 @@ const ProfileDetails = () => {
   const [child, setChild] = useState({});
   const { id } = useParams();
 
-  const { token } = useAuthContext();
+  const { token, childId } = useAuthContext();
+  const { gender: viewerGender, loading: genderLoading } = useSelectedGender();
+  const isOwnProfile = String(childId) === String(id);
 
   const toggleMenu = () => {
     setIsOpen(!isOpen);
@@ -56,8 +60,15 @@ const ProfileDetails = () => {
           } w-full min-w-0 transition-all duration-300`}
       >
         <Navigation />
-        {loading ? (
+        {loading || genderLoading ? (
           <Loader />
+        ) : !isOwnProfile && !canViewGender(viewerGender, child?.gender) ? (
+          <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 text-center">
+            <p className="text-lg font-semibold text-[#2D133A]">This profile is unavailable.</p>
+            <button onClick={() => window.history.back()} className="text-[#665e6b] underline">
+              Go back
+            </button>
+          </div>
         ) : (
           <div className=" py-[64px] px-8">
             <ProfileHeader
@@ -68,7 +79,7 @@ const ProfileDetails = () => {
               residence={child.countryofResidence}
               gender={child.gender}
               displayID={child.displayId || child.displayID}
-              isOwnProfile={true}
+              isOwnProfile={isOwnProfile}
             />
             <div>
               <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>

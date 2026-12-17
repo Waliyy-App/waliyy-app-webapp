@@ -3,18 +3,18 @@ import { FaCrown } from 'react-icons/fa';
 import { FiCheck } from 'react-icons/fi';
 
 export default function PricingSection() {
-  const [interval, setInterval] = useState('annual');
+  const [interval, setInterval] = useState('monthly');
 
   const plans = {
-    annual: [
-      { currency: 'NGN', symbol: '₦', amount: 80000, label: 'Gold' },
-      { currency: 'USD', symbol: '$', amount: 65, label: 'Gold' },
-      { currency: 'GBP', symbol: '£', amount: 50, label: 'Gold' },
-    ],
     monthly: [
       { currency: 'NGN', symbol: '₦', amount: 5000, label: 'Silver' },
       { currency: 'USD', symbol: '$', amount: 6.5, label: 'Silver' },
       { currency: 'GBP', symbol: '£', amount: 5, label: 'Silver' },
+    ],
+    annual: [
+      { currency: 'NGN', symbol: '₦', amount: 80000, label: 'Gold' },
+      { currency: 'USD', symbol: '$', amount: 65, label: 'Gold' },
+      { currency: 'GBP', symbol: '£', amount: 50, label: 'Gold' },
     ],
   };
 

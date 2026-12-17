@@ -27,6 +27,14 @@ export const getMyNotifications = async (
   return response.data;
 };
 
+export const getMyNotification = async (token, id) => {
+  const response = await apiService.get(
+    `/notifications/${encodeURIComponent(id)}`,
+    authHeaders(token)
+  );
+  return response.data;
+};
+
 export const getUnreadNotificationCount = async (token) => {
   const response = await apiService.get("/notifications/unread-count", authHeaders(token));
   return response.data;
