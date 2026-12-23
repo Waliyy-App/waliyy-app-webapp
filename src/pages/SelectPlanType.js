@@ -97,13 +97,13 @@ const SelectPlanType = () => {
                             </div>
                             <div className="mt-8 text-center">
                                 <h2 className="text-3xl font-bold text-[#2D133A] mb-4">
-                                    Lifetime
+                                    Nikah Pass
                                 </h2>
                                 <p className="text-[#665e6b] mb-8">
-                                    Pay once and enjoy lifetime access — no renewals, no expiry.
+                                    Make one payment and enjoy unlimited access until Nikah.
                                 </p>
                                 <div className="py-3 px-6 bg-[#7E3FF2] text-white font-bold rounded-xl group-hover:bg-[#5b20c7] transition-colors">
-                                    View Lifetime Plans
+                                    View Nikah Pass Plans
                                 </div>
                             </div>
                         </div>

@@ -103,6 +103,16 @@ const AdminNotifications = () => {
   const [loadingStats, setLoadingStats] = useState(false);
   const [sending, setSending] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [selectedHistoryItem, setSelectedHistoryItem] = useState(null);
+
+  useEffect(() => {
+    if (!selectedHistoryItem) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setSelectedHistoryItem(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedHistoryItem]);
 
   const totalPages = Math.max(1, Math.ceil(historyTotal / LIMIT));
 
@@ -796,8 +806,20 @@ const AdminNotifications = () => {
                   history.map((item) => (
                     <tr key={item.id} className="hover:bg-purple-50/40 transition-colors">
                       <td className="px-5 py-4 max-w-xs">
-                        <p className="font-semibold text-[#2D133A] truncate">{item.title}</p>
-                        <p className="text-xs text-gray-400 truncate">{item.message}</p>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedHistoryItem(item)}
+                          title={`${item.title || ""}\n\n${item.message || ""}`}
+                          aria-label={`View full message for ${item.title || "notification"}`}
+                          className="w-full text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 rounded-lg"
+                        >
+                          <p className="font-semibold text-[#2D133A] truncate group-hover:text-purple-700">
+                            {item.title}
+                          </p>
+                          <p className="text-xs text-gray-400 truncate group-hover:text-gray-600">
+                            {item.message}
+                          </p>
+                        </button>
                       </td>
                       <td className="px-5 py-4 hidden md:table-cell">
                         <span
@@ -874,6 +896,111 @@ const AdminNotifications = () => {
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Full notification message */}
+      {selectedHistoryItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
+          onClick={() => setSelectedHistoryItem(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Notification details: ${selectedHistoryItem.title || ""}`}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl max-h-[85vh] overflow-y-auto bg-white rounded-2xl shadow-xl p-6"
+          >
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-10 h-10 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center flex-shrink-0">
+                  <NotificationsActiveIcon fontSize="small" />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-lg font-extrabold text-[#2D133A] break-words">
+                    {selectedHistoryItem.title || "Notification"}
+                  </h3>
+                  <p className="text-xs text-gray-400">
+                    {formatDate(
+                      selectedHistoryItem.scheduledAt && !selectedHistoryItem.publishedAt
+                        ? selectedHistoryItem.scheduledAt
+                        : selectedHistoryItem.createdAt
+                    )}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedHistoryItem(null)}
+                aria-label="Close notification details"
+                className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 flex-shrink-0"
+              >
+                <CloseIcon fontSize="small" />
+              </button>
+            </div>
+
+            <div className="rounded-xl bg-[#FAF7FF] border border-purple-100 p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-purple-600 mb-2">
+                Message
+              </p>
+              <p className="text-sm text-gray-700 whitespace-pre-wrap break-words">
+                {selectedHistoryItem.message || "No message content."}
+              </p>
+            </div>
+
+            <dl className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-gray-500">
+              {selectedHistoryItem.category && (
+                <div>
+                  <dt className="font-bold text-[#2D133A]">Category</dt>
+                  <dd className="mt-0.5">
+                    {String(selectedHistoryItem.category).replaceAll("_", " ")}
+                  </dd>
+                </div>
+              )}
+              {selectedHistoryItem.user?.name && (
+                <div>
+                  <dt className="font-bold text-[#2D133A]">Recipient</dt>
+                  <dd className="mt-0.5">
+                    {selectedHistoryItem.user.name}
+                    {selectedHistoryItem.user.email
+                      ? ` (${selectedHistoryItem.user.email})`
+                      : ""}
+                  </dd>
+                </div>
+              )}
+              {selectedHistoryItem.deliveryStatus && (
+                <div>
+                  <dt className="font-bold text-[#2D133A]">Delivery</dt>
+                  <dd className="mt-0.5">
+                    {String(selectedHistoryItem.deliveryStatus).toLowerCase()} ·{" "}
+                    {selectedHistoryItem.isRead ? "Read" : "Unread"}
+                  </dd>
+                </div>
+              )}
+              {selectedHistoryItem.emailStatus &&
+                selectedHistoryItem.emailStatus !== "NONE" && (
+                  <div>
+                    <dt className="font-bold text-[#2D133A]">Email</dt>
+                    <dd className="mt-0.5">
+                      {selectedHistoryItem.emailStatus === "SENT"
+                        ? "Email sent"
+                        : "Email failed"}
+                    </dd>
+                  </div>
+                )}
+            </dl>
+
+            <div className="flex justify-end mt-6">
+              <button
+                type="button"
+                onClick={() => setSelectedHistoryItem(null)}
+                className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold"
+              >
+                Close
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

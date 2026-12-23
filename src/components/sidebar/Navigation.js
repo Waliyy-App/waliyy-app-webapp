@@ -107,7 +107,7 @@ const Navigation = () => {
             activePlan.isLifetime || activePlan.plan?.isLifetime ? (
               <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-black tracking-wider uppercase shadow-md transition-all duration-300 transform hover:scale-105 bg-gradient-to-r from-[#7E3FF2] via-[#9D6BF6] to-[#BA9FFE] text-white shadow-purple-200">
                 <FaCrown className="text-yellow-300" size={12} />
-                Lifetime · Never expires
+                Nikah Pass
               </div>
             ) : activePlan.promoType ? (
               <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-black tracking-wider uppercase shadow-md transition-all duration-300 transform hover:scale-105 bg-gradient-to-r from-[#FF6B6B] via-[#FF8E53] to-[#FF416C] text-white shadow-red-200">

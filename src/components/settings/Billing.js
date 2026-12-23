@@ -63,7 +63,7 @@ const Billing = ({ value }) => {
               {!activePlan
                 ? 'Free Plan'
                 : isLifetime
-                  ? 'Lifetime Plan — Active'
+                  ? 'Nikah Pass — Active'
                   : activePlan?.promoType
                     ? 'September Promo — Active'
                     : activePlan?.plan?.planName}
@@ -72,15 +72,15 @@ const Billing = ({ value }) => {
               {!activePlan
                 ? 'Our most popular plan.'
                 : isLifetime
-                  ? 'A single payment gives you full access with no renewal required.'
+                  ? 'Make one payment and enjoy unlimited access until Nikah.'
                   : activePlan?.promoType
                     ? '3-Month Access'
                     : ''}
             </p>
             {isLifetime && (
               <div className="flex flex-col gap-1 text-sm mt-2">
-                <p><strong>Lifetime Access</strong></p>
-                <p className="text-[#667085]">Your account has lifetime access with no subscription renewals or expiry date.</p>
+                <p><strong>Nikah Pass</strong></p>
+                <p className="text-[#667085]">Make one payment and enjoy unlimited access until Nikah.</p>
               </div>
             )}
             {activePlan?.promoType && (
