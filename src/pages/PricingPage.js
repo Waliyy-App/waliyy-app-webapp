@@ -16,6 +16,20 @@ const currencySymbol = (currency) =>
 
 const CURRENCY_ORDER = ['NGN', 'GBP', 'USD'];
 
+const NIKAH_PASS_NAME = 'Nikah Pass';
+const NIKAH_PASS_DESCRIPTION =
+  'Make one payment and enjoy unlimited access until Nikah.';
+
+const nikahPassBullets = (description) =>
+  String(description || '')
+    .trim()
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(
+      (line) =>
+        line && !/lifetime/i.test(line) && line !== NIKAH_PASS_DESCRIPTION
+    );
+
 const formatMoney = (currency, amount) =>
   `${currencySymbol(currency)}${Number(amount).toLocaleString()}`;
 
@@ -125,13 +139,15 @@ const PricingPage = () => {
       ),
       discountPercent: lifetimePlan.discountPercent || 50,
       planDescription: lifetimePlan.planDescription,
+      displayName: lifetimePlan.displayName,
+      displayDescription: lifetimePlan.displayDescription,
       isCanonical: currency === lifetimePlan.currency,
     }));
   }, [lifetimePlan]);
 
   const handlePayment = async (provider, planId, currency) => {
     if (hasLifetime) {
-      toast.info('You already have lifetime access — no need to subscribe again.');
+      toast.info(`You already have ${NIKAH_PASS_NAME} — no need to subscribe again.`);
       return;
     }
     setLoading(true);
@@ -186,7 +202,7 @@ const PricingPage = () => {
               {[
                 { key: 'monthly', label: '📆 Monthly' },
                 { key: 'annual', label: '📅 Annual' },
-                { key: 'lifetime', label: '♾️ Lifetime' },
+                { key: 'lifetime', label: `♾️ ${NIKAH_PASS_NAME}` },
               ].map(({ key, label }) => (
                 <button
                   key={key}
@@ -207,11 +223,10 @@ const PricingPage = () => {
               <div>
                 <div className="text-center mb-8">
                   <h2 className="text-2xl font-extrabold text-[#2D133A]">
-                    One-time payment
+                    {lifetimePlan?.displayName || NIKAH_PASS_NAME}
                   </h2>
                   <p className="text-sm text-[#667085] mt-1">
-                    Pay once and enjoy lifetime access — no renewals, no expiry.
-                    Choose your currency.
+                    {lifetimePlan?.displayDescription || NIKAH_PASS_DESCRIPTION}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-8">
@@ -226,7 +241,7 @@ const PricingPage = () => {
                   </span>
 
                   <div className="flex flex-col gap-1 pt-4">
-                    <h3 className="text-2xl font-bold text-[#2D133A]">♾️ Lifetime Plan</h3>
+                    <h3 className="text-2xl font-bold text-[#2D133A]">♾️ {variant.displayName || NIKAH_PASS_NAME}</h3>
 
                     <div className="mt-4">
                       <p className="text-base font-semibold text-[#98A2B3] line-through">
@@ -241,24 +256,20 @@ const PricingPage = () => {
                         </span>
                       </div>
                       <p className="text-xs text-[#667085] mt-1">
-                        Single payment, no renewal, and no expiry
+                        {variant.displayDescription || NIKAH_PASS_DESCRIPTION}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex flex-col pt-8 pb-6 gap-4">
-                    {(variant.planDescription || '')
-                      .trim()
-                      .split('\n')
-                      .filter(Boolean)
-                      .map((line, index) => (
-                        <div key={index} className="flex items-center gap-3">
-                          <div className="bg-[#dacdff] h-6 w-6 rounded-full flex items-center justify-center flex-shrink-0">
-                            <FiCheck className="text-[#2D133A]" />
-                          </div>
-                          <p className="text-[#667085]">{line.trim()}</p>
+                    {nikahPassBullets(variant.planDescription).map((line, index) => (
+                      <div key={index} className="flex items-center gap-3">
+                        <div className="bg-[#dacdff] h-6 w-6 rounded-full flex items-center justify-center flex-shrink-0">
+                          <FiCheck className="text-[#2D133A]" />
                         </div>
-                      ))}
+                        <p className="text-[#667085]">{line}</p>
+                      </div>
+                    ))}
                   </div>
 
                   <button
@@ -268,7 +279,7 @@ const PricingPage = () => {
                     }
                     className="w-full text-white font-semibold bg-[#7E3FF2] hover:bg-[#5b20c7] disabled:opacity-60 h-12 rounded-lg transition-all duration-300"
                   >
-                    {hasLifetime ? '✓ Lifetime Active' : 'Get Lifetime Access'}
+                    {hasLifetime ? `✓ ${NIKAH_PASS_NAME} Active` : `Get ${NIKAH_PASS_NAME}`}
                   </button>
                   <p className="text-center text-xs text-[#667085] mt-3">
                     This launch offer gives you {variant.discountPercent}% off the original price of{' '}
@@ -278,7 +289,7 @@ const PricingPage = () => {
                     ))
                   ) : (
                     <p className="text-[#667085] text-center py-8">
-                      The lifetime plan is unavailable right now. Please check
+                      The {NIKAH_PASS_NAME} is unavailable right now. Please check
                       back soon.
                     </p>
                   )}
