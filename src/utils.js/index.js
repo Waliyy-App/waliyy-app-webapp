@@ -51,17 +51,27 @@ export const capitalize = (value) => {
 	return value.charAt(0) + value.slice(1).toLowerCase();
 };
 
-export const toCurrency = (number, country = "en-NG") => {
+const CURRENCY_SYMBOLS = { NGN: '₦', USD: '$', GBP: '£', EUR: '€' };
+
+export const toCurrency = (number, currency = 'NGN') => {
 	if (number === undefined || number === null || Number.isNaN(Number(number))) {
 		return '—';
 	}
 
-	const formatter = new Intl.NumberFormat(country, {
-		style: "currency",
-		currency: country === "en-NG" ? "NGN" : "GBP",
-	});
+	// Older callers passed a locale such as "en-NG"; map it to its currency code.
+	const normalized = /^en-NG$/i.test(String(currency))
+		? 'NGN'
+		: String(currency || 'NGN').toUpperCase();
+	const symbol = CURRENCY_SYMBOLS[normalized] || CURRENCY_SYMBOLS.NGN;
+	const value = Number(number);
+	const formatted = Number.isInteger(value)
+		? value.toLocaleString()
+		: value.toLocaleString(undefined, {
+				minimumFractionDigits: 2,
+				maximumFractionDigits: 2,
+			});
 
-	return formatter.format(Number(number)).split(".00")[0];
+	return `${symbol}${formatted}`;
 };
 
 export const useResetScrollPosition = () => {

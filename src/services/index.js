@@ -455,19 +455,6 @@ export const makePayment = async (payload, accessToken, id) => {
   }
 };
 
-export const getOrderID = async (id, accessToken) => {
-  try {
-    const response = await apiService.get(`/payment/paypal-capture/${id}`, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    });
-    return response.data;
-  } catch (error) {
-    throw error;
-  }
-};
-
 export const getPaymentHistory = async (token) => {
   try {
     const response = await apiService.get("/payment/payments", {

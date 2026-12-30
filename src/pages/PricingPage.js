@@ -10,83 +10,155 @@ import { getPlans, makePayment } from '../services/index.js';
 import { useAuthContext } from '../context/AuthContext.js';
 import Loader from '../components/Loader.js';
 import Navigation from '../components/sidebar/Navigation.js';
+import {
+  CURRENCY_SYMBOLS,
+  SUBSCRIPTION_FEATURES,
+  NIKAH_PASS_NAME,
+  NIKAH_PASS_DESCRIPTION,
+  NIKAH_PASS_FIRST_1000_LIMIT,
+  PAYMENT_PROVIDER,
+  formatMoney,
+  getSafePaymentUrl,
+  buildPriceVariants,
+} from '../utils/pricing.js';
 
-const currencySymbol = (currency) =>
-  currency === 'USD' ? '$' : currency === 'GBP' ? '£' : '₦';
+const PriceRow = ({ variant, selected, onSelect }) => (
+  <button
+    type="button"
+    data-currency={variant.currency}
+    aria-pressed={selected}
+    onClick={() => onSelect(variant.currency)}
+    className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border-2 transition-all duration-200 ${
+      selected
+        ? 'border-[#7E3FF2] bg-[#F3EBFF] shadow-sm'
+        : 'border-[#E5E0F0] bg-white hover:border-[#BA9FFE]'
+    }`}
+  >
+    <span className="flex items-center gap-3">
+      <span
+        className={`h-5 w-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
+          selected ? 'border-[#7E3FF2] bg-[#7E3FF2]' : 'border-[#D0D5DD]'
+        }`}
+      >
+        {selected && <span className="h-2 w-2 rounded-full bg-white" />}
+      </span>
+      <span className="text-base font-extrabold text-[#2D133A] w-7 text-left">
+        {CURRENCY_SYMBOLS[variant.currency]}
+      </span>
+    </span>
+    <span className="flex flex-col items-end leading-tight">
+      {variant.isDiscounted && (
+        <span className="text-xs font-semibold text-[#98A2B3] line-through">
+          {formatMoney(variant.currency, variant.originalAmount)}
+        </span>
+      )}
+      <span className="text-lg font-extrabold text-[#2D133A]">
+        {formatMoney(variant.currency, variant.amount)}
+      </span>
+    </span>
+  </button>
+);
 
-const CURRENCY_ORDER = ['NGN', 'GBP', 'USD'];
+const PlanCard = ({
+  plan,
+  interval,
+  variants,
+  selectedCurrency,
+  onSelectCurrency,
+  onPay,
+  isPaying,
+  disabled,
+  hasLifetime,
+  discounted,
+  title,
+  description,
+  isLifetime,
+}) => {
+  const active = variants.find((v) => v.currency === selectedCurrency) || variants[0];
 
-const NIKAH_PASS_NAME = 'Nikah Pass';
-const NIKAH_PASS_DESCRIPTION =
-  'Make one payment and enjoy unlimited access until Nikah.';
+  return (
+    <div
+      className={`w-[380px] max-w-full rounded-2xl p-7 shadow-lg flex flex-col ${
+        isLifetime
+          ? 'bg-gradient-to-br from-[#F3EBFF] to-[#FFF8E8] border-2 border-[#BA9FFE]'
+          : interval === 'annual'
+            ? 'bg-[#FFFDF8] border-2 border-[#BA9FFE]'
+            : 'bg-white border border-[#E5E0F0]'
+      }`}
+    >
+      <div className="text-center">
+        <h3 className="flex items-center justify-center gap-2 text-xl font-extrabold text-[#2D133A]">
+          {title}
+          {!isLifetime && (
+            <FaCrown
+              className={interval === 'annual' ? 'text-yellow-500' : 'text-gray-400'}
+            />
+          )}
+        </h3>
+        <p className="text-xs text-[#667085] mt-2">{description}</p>
+        {discounted && (
+          <p className="text-xs font-semibold text-[#7E3FF2] mt-2">
+            First {NIKAH_PASS_FIRST_1000_LIMIT.toLocaleString()} subscribers offer
+          </p>
+        )}
+      </div>
 
-const nikahPassBullets = (description) =>
-  String(description || '')
-    .trim()
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(
-      (line) =>
-        line && !/lifetime/i.test(line) && line !== NIKAH_PASS_DESCRIPTION
-    );
+      <div className="mt-6 flex flex-col gap-2.5" role="radiogroup" aria-label="Select display currency">
+        {variants.map((variant) => (
+          <PriceRow
+            key={variant.currency}
+            variant={variant}
+            selected={variant.currency === active?.currency}
+            onSelect={onSelectCurrency}
+          />
+        ))}
+      </div>
 
-const formatMoney = (currency, amount) =>
-  `${currencySymbol(currency)}${Number(amount).toLocaleString()}`;
-
-// Prefer the API's currency-specific original price. For older records that
-// only carry the discounted amount, rebuild it from the launch discount.
-const resolveOriginalAmount = (amount, originalAmount, discountPercent) => {
-  if (originalAmount !== null && originalAmount !== undefined) {
-    return Number(originalAmount);
-  }
-  const discount = Number(discountPercent) || 0;
-  const safeAmount = Number(amount) || 0;
-  if (discount > 0 && discount < 100) {
-    return safeAmount / (1 - discount / 100);
-  }
-  return safeAmount;
-};
-
-const PAYMENT_HOSTS = ['paystack.com', 'paypal.com', 'flutterwave.com'];
-
-// Never navigate the top-level window to an unvalidated server-provided URL.
-const getSafePaymentUrl = (value) => {
-  if (typeof value !== 'string') return null;
-  try {
-    const parsed = new URL(value);
-    const host = parsed.hostname.toLowerCase();
-    const trusted = PAYMENT_HOSTS.some(
-      (domain) => host === domain || host.endsWith(`.${domain}`)
-    );
-    return parsed.protocol === 'https:' && trusted ? parsed.toString() : null;
-  } catch {
-    return null;
-  }
+      <button
+        type="button"
+        disabled={disabled || isPaying}
+        onClick={() =>
+          onPay(plan?._id || plan?.id, active?.currency || 'NGN', interval)
+        }
+        className={`mt-7 w-full text-white font-semibold disabled:opacity-60 h-12 rounded-lg transition-all duration-300 ${
+          isLifetime
+            ? 'bg-[#7E3FF2] hover:bg-[#5b20c7]'
+            : 'bg-[#BA9FFE] hover:bg-[#a37eff]'
+        }`}
+      >
+        {isPaying
+          ? 'Opening checkout…'
+          : disabled
+            ? `✓ ${NIKAH_PASS_NAME} Active`
+            : `Pay ${formatMoney(active?.currency || 'NGN', active?.amount ?? 0)}`}
+      </button>
+    </div>
+  );
 };
 
 const PricingPage = () => {
   const [isOpen, setIsOpen] = usePersistedState('isOpen', false);
   const [loading, setLoading] = useState(false);
-  // const [count, setCount] = useState(false);
+  const [payingKey, setPayingKey] = useState(null);
   const [plans, setPlans] = useState([]);
+  const [selectedCurrency, setSelectedCurrency] = useState('NGN');
   const { token, activePlan } = useAuthContext();
   const location = useLocation();
   const navigate = useNavigate();
   const queryParams = new URLSearchParams(location.search);
-  const interval = queryParams.get('interval') || 'monthly'; // default to monthly if not specified
+  const interval = queryParams.get('interval') || 'monthly';
 
-  const toggleMenu = () => {
-    setIsOpen(!isOpen);
-  };
+  const toggleMenu = () => setIsOpen(!isOpen);
 
   useEffect(() => {
     const handlePlans = async () => {
       setLoading(true);
       try {
         const res = await getPlans();
-        setPlans(res.data);
+        setPlans(res?.data ?? []);
       } catch (error) {
         console.error(error);
+        toast.error('Unable to load plans right now.');
       } finally {
         setLoading(false);
       }
@@ -95,88 +167,63 @@ const PricingPage = () => {
     handlePlans();
   }, []);
 
-  //   useEffect(() => {
-  //       const showCounter = async () => {
-  //         setLoading(true);
-  //         try {
-  //           const data = await getUsersCount();
-  //           setCount(data.data);
-  //         } catch (error) {
-  //         } finally {
-  //           setLoading(false);
-  //         }
-  //       };
-  //       showCounter();
-  //     }, []);
-
-  // const newCount = 200 - count;
-
   const hasLifetime = Boolean(activePlan?.isLifetime || activePlan?.plan?.isLifetime);
   const lifetimePlan = plans?.find(
     (plan) => plan.isLifetime || plan.interval === 'lifetime'
   );
+  const periodicPlan = plans?.find(
+    (plan) => plan.interval === interval && !plan.isLifetime
+  );
 
-  // The lifetime offer is one product with a price per currency. Show each
-  // currency as its own card, exactly like the annual/monthly plans, while all
-  // cards share the same canonical plan id for checkout.
-  const lifetimeVariants = useMemo(() => {
-    if (!lifetimePlan) return [];
-    const prices = lifetimePlan.prices;
-    const currencies =
-      prices && typeof prices === 'object'
-        ? CURRENCY_ORDER.filter((currency) => prices[currency]?.amount != null)
-        : [lifetimePlan.currency];
+  const lifetimeVariants = useMemo(
+    () => buildPriceVariants(lifetimePlan, 'lifetime'),
+    [lifetimePlan]
+  );
+  const periodicVariants = useMemo(
+    () => buildPriceVariants(periodicPlan, interval),
+    [periodicPlan, interval]
+  );
 
-    return currencies.map((currency) => ({
-      key: `${lifetimePlan._id || 'lifetime'}-${currency}`,
-      planId: lifetimePlan._id,
-      currency,
-      amount: prices?.[currency]?.amount ?? lifetimePlan.amount,
-      originalAmount: resolveOriginalAmount(
-        prices?.[currency]?.amount ?? lifetimePlan.amount,
-        prices?.[currency]?.originalAmount,
-        lifetimePlan.discountPercent
-      ),
-      discountPercent: lifetimePlan.discountPercent || 50,
-      planDescription: lifetimePlan.planDescription,
-      displayName: lifetimePlan.displayName,
-      displayDescription: lifetimePlan.displayDescription,
-      isCanonical: currency === lifetimePlan.currency,
-    }));
-  }, [lifetimePlan]);
-
-  const handlePayment = async (provider, planId, currency) => {
+  const handlePayment = async (planId, currency, key) => {
     if (hasLifetime) {
       toast.info(`You already have ${NIKAH_PASS_NAME} — no need to subscribe again.`);
       return;
     }
-    setLoading(true);
+    if (!planId) {
+      toast.error('Invalid plan selected.');
+      return;
+    }
+    setPayingKey(key);
     try {
+      // Backend converts the selected display currency to NGN kobo and opens
+      // Paystack with that amount; the converted Naira price is never shown here.
       const res = await makePayment(
-        {
-          provider: provider,
-          currency: currency,
-        },
+        { provider: PAYMENT_PROVIDER, currency },
         token,
         planId
       );
 
-      const paymentUrl = getSafePaymentUrl(res?.data?.data?.authorization_url);
+      const paymentUrl = getSafePaymentUrl(
+        res?.data?.data?.authorization_url ||
+          res?.data?.paymentLink ||
+          res?.data?.authorization_url
+      );
       if (!paymentUrl) {
         toast.error('No valid payment checkout URL received. Please try again.');
         return;
-      }
-
-      if (res?.data?.id) {
-        localStorage.setItem('selectedOrderId', res.data.id);
       }
       window.location.href = paymentUrl;
     } catch (error) {
       toast.error(getErrorMessage(error, 'Payment failed'));
     } finally {
-      setLoading(false);
+      setPayingKey(null);
     }
   };
+
+  const discountRemaining = lifetimePlan?.discountRemaining;
+  const discountEligible =
+    lifetimePlan?.discountEligible !== false &&
+    (discountRemaining == null || Number(discountRemaining) > 0);
 
   return (
     <div className="flex flex-col lg:flex-row">
@@ -189,16 +236,33 @@ const PricingPage = () => {
         {loading ? (
           <Loader />
         ) : (
-          <div className="py-[64px] px-8">
-            <div className="flex flex-col items-center justify-center gap-2 text-center px-8 pt-8 pb-[64px]">
+          <div className="pt-[48px] pb-28 lg:pb-[48px] px-4 sm:px-8">
+            <div className="flex flex-col items-center justify-center gap-2 text-center px-4 pt-8 pb-10">
               <p className="text-[#BA9FFE] font-bold">Pricing</p>
-              <p className="text-[#2D133A] font-bold text-4xl">
+              <p className="text-[#2D133A] font-bold text-3xl sm:text-4xl">
                 You are a step away from finding your future spouse.
               </p>
             </div>
 
-            {/* Monthly, annual and one-time lifetime are separate sections */}
-            <div className="flex flex-wrap items-center justify-center gap-3 pb-12">
+            {/* Shared subscription benefits — listed once above all cards */}
+            <section className="max-w-3xl mx-auto mb-12 bg-white rounded-2xl border border-[#E5E0F0] shadow-sm p-6 sm:p-8 text-center">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#2D133A]">
+                Do More Than Just Browse!
+              </h2>
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+                {SUBSCRIPTION_FEATURES.map((feature) => (
+                  <div key={feature} className="flex items-center gap-3">
+                    <div className="bg-[#dacdff] h-6 w-6 rounded-full flex items-center justify-center flex-shrink-0">
+                      <FiCheck className="text-[#2D133A]" />
+                    </div>
+                    <p className="text-sm text-[#475467] font-medium">{feature}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Interval selection */}
+            <div className="flex flex-wrap items-center justify-center gap-3 pb-10">
               {[
                 { key: 'monthly', label: '📆 Monthly' },
                 { key: 'annual', label: '📅 Annual' },
@@ -228,65 +292,33 @@ const PricingPage = () => {
                   <p className="text-sm text-[#667085] mt-1">
                     {lifetimePlan?.displayDescription || NIKAH_PASS_DESCRIPTION}
                   </p>
+                  {discountEligible && (
+                    <p className="text-xs text-[#667085] mt-2">
+                      Discounted price for the first {NIKAH_PASS_FIRST_1000_LIMIT.toLocaleString()} subscribers
+                      {typeof discountRemaining === 'number'
+                        ? ` — ${discountRemaining.toLocaleString()} remaining`
+                        : ''}
+                      . After that, the regular {NIKAH_PASS_NAME} price applies.
+                    </p>
+                  )}
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-8">
+                <div className="flex flex-wrap items-center justify-center gap-6">
                   {lifetimeVariants.length > 0 ? (
-                    lifetimeVariants.map((variant) => (
-                <div
-                  key={variant.key}
-                  className="relative w-[400px] bg-gradient-to-br from-[#F3EBFF] to-[#FFF8E8] border-2 border-[#BA9FFE] rounded-2xl p-8 shadow-lg"
-                >
-                  <span className="absolute top-4 right-4 inline-flex items-center gap-1 bg-[#7E3FF2] text-white text-[10px] font-black tracking-wide px-2.5 py-1 rounded-full">
-                    ⚡ LAUNCH BONUS · {variant.discountPercent}% OFF
-                  </span>
-
-                  <div className="flex flex-col gap-1 pt-4">
-                    <h3 className="text-2xl font-bold text-[#2D133A]">♾️ {variant.displayName || NIKAH_PASS_NAME}</h3>
-
-                    <div className="mt-4">
-                      <p className="text-base font-semibold text-[#98A2B3] line-through">
-                        {formatMoney(variant.currency, variant.originalAmount || 50000)}
-                      </p>
-                      <div className="flex items-center gap-3 flex-wrap">
-                        <p className="text-4xl font-extrabold text-[#2D133A]">
-                          {formatMoney(variant.currency, variant.amount)}
-                        </p>
-                        <span className="bg-[#DCFCE7] text-[#15803D] text-xs font-bold px-2 py-1 rounded-full">
-                          SAVE {variant.discountPercent}%
-                        </span>
-                      </div>
-                      <p className="text-xs text-[#667085] mt-1">
-                        {variant.displayDescription || NIKAH_PASS_DESCRIPTION}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col pt-8 pb-6 gap-4">
-                    {nikahPassBullets(variant.planDescription).map((line, index) => (
-                      <div key={index} className="flex items-center gap-3">
-                        <div className="bg-[#dacdff] h-6 w-6 rounded-full flex items-center justify-center flex-shrink-0">
-                          <FiCheck className="text-[#2D133A]" />
-                        </div>
-                        <p className="text-[#667085]">{line}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <button
-                    disabled={hasLifetime || loading}
-                    onClick={() =>
-                      handlePayment('paystack', variant.planId, variant.currency)
-                    }
-                    className="w-full text-white font-semibold bg-[#7E3FF2] hover:bg-[#5b20c7] disabled:opacity-60 h-12 rounded-lg transition-all duration-300"
-                  >
-                    {hasLifetime ? `✓ ${NIKAH_PASS_NAME} Active` : `Get ${NIKAH_PASS_NAME}`}
-                  </button>
-                  <p className="text-center text-xs text-[#667085] mt-3">
-                    This launch offer gives you {variant.discountPercent}% off the original price of{' '}
-                    {formatMoney(variant.currency, variant.originalAmount)}.
-                  </p>
-                </div>
-                    ))
+                    <PlanCard
+                      plan={lifetimePlan}
+                      interval="lifetime"
+                      variants={lifetimeVariants}
+                      selectedCurrency={selectedCurrency}
+                      onSelectCurrency={setSelectedCurrency}
+                      onPay={handlePayment}
+                      isPaying={payingKey === 'lifetime'}
+                      disabled={hasLifetime}
+                      hasLifetime={hasLifetime}
+                      discounted={discountEligible}
+                      title={`♾️ ${lifetimePlan?.displayName || NIKAH_PASS_NAME}`}
+                      description="One-time payment · Unlimited access until Nikah"
+                      isLifetime
+                    />
                   ) : (
                     <p className="text-[#667085] text-center py-8">
                       The {NIKAH_PASS_NAME} is unavailable right now. Please check
@@ -302,68 +334,34 @@ const PricingPage = () => {
                     {interval === 'annual' ? 'Annual plans' : 'Monthly plans'}
                   </h2>
                   <p className="text-sm text-[#667085] mt-1">
-                    Choose the currency that works for you.
+                    Select your preferred currency to continue to checkout.
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-8">
-              {plans
-                ?.filter((plan) => {
-                  return plan.interval === interval;
-                })
-                .map((plan, index) => (
-                  <div
-                    className="w-[400px] bg-[#F9FAFB] rounded-lg p-8"
-                    key={index}
-                  >
-                    <div className="flex flex-col gap-2 items-center">
-                      <h3 className="flex items-center justify-center gap-2 text-2xl font-bold text-[#2D133A] mb-2">
-                        {interval === 'annual' ? 'Gold' : 'Silver'}
-                        <FaCrown className={interval === 'annual' ? 'text-yellow-500' : 'text-gray-400'} />
-                      </h3>
-                      <div className="flex flex-col items-center">
-                        <p className="text-4xl text-[#2D133A] font-bold">
-                          {plan.currency === 'NGN'
-                            ? '₦'
-                            : plan.currency === 'USD'
-                              ? '$'
-                              : '£'}
-                          {Number(plan.amount).toLocaleString()}/{interval === 'annual' ? 'annum' : 'month'}
-                        </p>
-                      </div>
-
-                      <p className="text-[#667085]">
-                        Do so much more than just browsing.
-                      </p>
-                    </div>
-
-                    <div className="flex flex-col pt-8 pb-10 gap-4">
-                      {plan.planDescription
-                        .trim()
-                        .split('\n')
-                        .map((line, index) => (
-                          <div key={index} className="flex items-center gap-3">
-                            <div className="bg-[#dacdff] h-6 w-6 rounded-full flex items-center justify-center">
-                              <FiCheck className="text-[#2D133A]" />
-                            </div>
-                            <p className="text-[#667085]">{line.trim()}</p>
-                          </div>
-                        ))}
-                    </div>
-
-                    <button
-                      className="w-full text-white font-semibold hover:bg-[#a37eff] bg-[#BA9FFE] h-12 rounded-lg transition-all duration-300"
-                      onClick={() =>
-                        handlePayment(
-                          'paystack',
-                          plan?._id,
-                          plan?.currency
-                        )
+                <div className="flex flex-wrap items-center justify-center gap-6">
+                  {periodicVariants.length > 0 ? (
+                    <PlanCard
+                      plan={periodicPlan}
+                      interval={interval}
+                      variants={periodicVariants}
+                      selectedCurrency={selectedCurrency}
+                      onSelectCurrency={setSelectedCurrency}
+                      onPay={handlePayment}
+                      isPaying={payingKey === interval}
+                      disabled={false}
+                      hasLifetime={false}
+                      discounted={false}
+                      title={interval === 'annual' ? 'Gold' : 'Silver'}
+                      description={
+                        interval === 'annual'
+                          ? '12 months of full access · renews until cancelled'
+                          : 'Monthly full access · renews until cancelled'
                       }
-                    >
-                      Get Started
-                    </button>
-                  </div>
-                ))}
+                    />
+                  ) : (
+                    <p className="text-[#667085] text-center py-8">
+                      No plans available for this interval.
+                    </p>
+                  )}
                 </div>
               </div>
             )}

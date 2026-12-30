@@ -249,6 +249,27 @@ const Footer = () => {
             >
               Privacy Policy
             </NavLink>
+
+            <NavLink
+              to="/delete-account"
+              className="text-sm text-white hover:text-[#BA9FFE] transition-colors font-bold"
+            >
+              Delete Account
+            </NavLink>
+
+            <NavLink
+              to="/child-safety"
+              className="text-sm text-white hover:text-[#BA9FFE] transition-colors font-bold"
+            >
+              Child Safety Standards
+            </NavLink>
+
+            <NavLink
+              to="/contact"
+              className="text-sm text-white hover:text-[#BA9FFE] transition-colors font-bold"
+            >
+              Contact Us
+            </NavLink>
           </div>
         </div>
       </div>

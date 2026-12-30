@@ -9,7 +9,6 @@ const APP_STORAGE_KEYS = [
   "children",
   "childId",
   "isOpen",
-  "selectedOrderId",
   "last_visit_date",
 ];
 
