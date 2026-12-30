@@ -30,7 +30,10 @@ const BillingHistory = ({ data }) => {
                 <span className="block break-words">{`${data?.plan?.planName ?? 'Plan'} Plan`}</span>
               </td>
               <td className="whitespace-nowrap px-3 py-4 font-medium text-gray-900 dark:text-white sm:px-6">
-                {toCurrency(data?.plan?.amount)}
+                {toCurrency(
+                  data?.payment?.amount ?? data?.plan?.amount,
+                  data?.payment?.currency || data?.plan?.currency || 'NGN'
+                )}
               </td>
               <td className="whitespace-nowrap px-3 py-4 font-medium text-gray-900 dark:text-white sm:px-6">
                 {data?.expiresAt ? moment(data.expiresAt).format('MMM DD, YYYY') : '—'}

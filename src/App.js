@@ -39,6 +39,10 @@ import ResourcePage from './pages/ResourcePage.js';
 import Blogpage from './pages/Blogpage.js';
 import BlogPostPage from './pages/BlogPostPage';
 import Terms from './pages/Terms.js';
+import PrivacyPolicy from './pages/PrivacyPolicy.js';
+import DeleteAccount from './pages/DeleteAccount.js';
+import ChildSafetyStandards from './pages/ChildSafetyStandards.js';
+import ContactPage from './pages/ContactPage.js';
 import MaintenanceNotice from './common/MaintananceNotice.js';
 import ProfileRequired from './pages/ProfileRequired.js';
 import VerificationSuccess from './pages/VerificationSuccess.js';
@@ -120,6 +124,10 @@ function App() {
             <Route exact path="/resources" element={<ResourcePage />} />
             <Route exact path="/blog" element={<Blogpage />} />
             <Route exact path="/terms" element={<Terms />} />
+            <Route exact path="/privacy" element={<PrivacyPolicy />} />
+            <Route exact path="/delete-account" element={<DeleteAccount />} />
+            <Route exact path="/child-safety" element={<ChildSafetyStandards />} />
+            <Route exact path="/contact" element={<ContactPage />} />
             {/* <Route exact path="/notice" element={<MaintenanceNotice />} />  */}
             <Route path="/blog/:slug" element={<BlogPostPage />} />
             <Route exact path="*" element={<NoPage />} />

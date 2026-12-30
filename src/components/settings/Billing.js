@@ -51,6 +51,9 @@ const Billing = ({ value }) => {
   }, [token]);
 
   const isLifetime = Boolean(activePlan?.isLifetime || activePlan?.plan?.isLifetime);
+  const activeCurrency =
+    activePlan?.payment?.currency || activePlan?.plan?.currency || 'NGN';
+  const hasDiscountedLifetime = isLifetime && activePlan?.promoType === 'NIKAH_PASS_FIRST_1000';
 
   return (
     <CustomTabPanel value={value} index={1} className="w-full min-w-0 max-w-full">
@@ -101,27 +104,29 @@ const Billing = ({ value }) => {
 
           <div className="font-semibold text-2xl sm:text-4xl min-w-0 break-words">
             {!activePlan
-              ? '₦0'
+              ? toCurrency(0)
               : isLifetime
                 ? (
                   <>
-                    <span className="text-sm sm:text-lg text-[#98A2B3] line-through mr-2">
-                      {activePlan?.plan?.originalAmount
-                        ? toCurrency(activePlan.plan.originalAmount)
-                        : '₦50,000'}
-                    </span>
-                    {toCurrency(activePlan?.plan?.amount)}
+                    {hasDiscountedLifetime && (
+                      <span className="text-sm sm:text-lg text-[#98A2B3] line-through mr-2">
+                        {toCurrency(activePlan?.payment?.amount || activePlan?.plan?.originalAmount, activeCurrency)}
+                      </span>
+                    )}
+                    {toCurrency(activePlan?.payment?.amount || activePlan?.plan?.amount, activeCurrency)}
                   </>
                 )
                 : activePlan?.promoType
-                  ? '₦5,000'
-                  : toCurrency(activePlan?.plan?.amount)}{' '}
+                  ? toCurrency(5000, 'NGN')
+                  : toCurrency(activePlan?.payment?.amount || activePlan?.plan?.amount, activeCurrency)}{' '}
             <span className="text-xs sm:text-sm">
               {isLifetime
                 ? 'single payment'
                 : activePlan?.promoType
                   ? 'for 3 months'
-                  : 'per annum'}
+                  : activePlan?.payment?.duration === 1
+                    ? 'per month'
+                    : 'per annum'}
             </span>
           </div>
         </div>

@@ -31,7 +31,7 @@ export const faq = [
   {
     id: 5,
     question: 'What currencies are accepted for payments?',
-    answer: 'WaliyyApp accepts payments in £, $, and Naira.',
+    answer: 'WaliyyApp accepts payments in ₦, $, £, and €.',
   },
   {
     id: 6,

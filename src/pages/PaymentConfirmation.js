@@ -3,31 +3,33 @@ import ClapLogo from '../assets/illustrations/tick.svg';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../context/AuthContext';
 import Loader from '../components/Loader';
-import { getOrderID } from '../services';
-import { toast } from 'react-toastify';
+import { getCurrentPlan } from '../services';
 
 const PaymentConfirmation = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const planID = localStorage.getItem('selectedOrderId');
-
-  const { token } = useAuthContext();
+  const { token, setActivePlan } = useAuthContext();
 
   useEffect(() => {
-    const fetchOrderID = async () => {
-      if (!token || !planID) return;
+    if (!token) return;
+    let mounted = true;
+    const refreshPlan = async () => {
       setLoading(true);
       try {
-        await getOrderID(planID, token);
-      } catch (error) {
-        toast.error(error.response?.data?.message || 'Unable to confirm your payment right now.');
+        const active = await getCurrentPlan(token);
+        if (mounted) setActivePlan(active?.data ?? null);
+      } catch {
+        // The Paystack webhook may still be settling; the user's dashboard
+        // refreshes the active plan on next load.
       } finally {
-        setLoading(false);
+        if (mounted) setLoading(false);
       }
     };
-
-    fetchOrderID();
-  }, [token, planID]);
+    refreshPlan();
+    return () => {
+      mounted = false;
+    };
+  }, [token, setActivePlan]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
