@@ -32,6 +32,7 @@ const ProfileHeader = ({
   matchID,
   showButton,
   isGeneral = false,
+  allowInterest = false,
   isSubscribed = true,
   isOwnProfile,
 }) => {
@@ -46,6 +47,10 @@ const ProfileHeader = ({
   const { gender: viewerGender } = useSelectedGender();
   const normalizedGender = normalizeGender(gender);
   const canInteractWithProfile = canViewGender(viewerGender, gender);
+  const showInterestButton =
+    (isDashboard || allowInterest) && !isLiked && canInteractWithProfile;
+  const showLikeResponseButtons =
+    !isGeneral && !isDashboard && !!showButton;
   const childId = localStorage.getItem("childId");
   const { id } = useParams();
   const isChild = isOwnProfile !== undefined ? isOwnProfile : Boolean(childId === id);
@@ -239,9 +244,9 @@ const ProfileHeader = ({
         </div>
       </div>
 
-      {!isGeneral && !isChild && !isMatchPage && (
+      {(showInterestButton || showLikeResponseButtons) && !isChild && !isMatchPage && (
         <div className="flex items-center gap-3 self-center sm:self-end">
-          {isDashboard && !isLiked && canInteractWithProfile && (
+          {showInterestButton && (
             <button
               onClick={handleLike}
               disabled={isDisabled}
@@ -250,7 +255,7 @@ const ProfileHeader = ({
               <ThumbUpIcon /> Interested
             </button>
           )}
-          {!isDashboard && showButton === "receiver" && canInteractWithProfile && (
+          {showLikeResponseButtons && showButton === "receiver" && canInteractWithProfile && (
             <>
               <button
                 onClick={handleAcceptLike}
@@ -268,7 +273,7 @@ const ProfileHeader = ({
               </button>
             </>
           )}
-          {!isDashboard && showButton === "initator" && (
+          {showLikeResponseButtons && showButton === "initator" && (
             <>
               <button
                 onClick={handleUnlike}
