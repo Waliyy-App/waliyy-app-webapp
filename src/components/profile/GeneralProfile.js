@@ -116,6 +116,7 @@ const GeneralProfile = () => {
                   gender={child?.gender}
                   displayID={child?.displayId}
                   isGeneral
+                  allowInterest={location.state?.from !== "match"}
                 />
 
                 <div>
